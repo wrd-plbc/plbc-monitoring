@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLBC Water Monitoring System (0–208 km) | जलसंपदा विभाग</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Devanagari"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            wrdNavy: '#0B3558',
+            wrdBlue: '#0F4C81',
+            wrdAccent: '#0284C7',
+            wrdBg: '#F1F5F9'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #E2E8F0; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+    @media print {
+      body * { visibility: hidden; }
+      body.print-report #reportPrintArea, body.print-report #reportPrintArea * { visibility: visible; }
+      body.print-report #reportPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      body:not(.print-report) #receiptPrintArea, body:not(.print-report) #receiptPrintArea * { visibility: visible; }
+      body:not(.print-report) #receiptPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 2px solid #0B3558 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- ==================== GLOBAL MESSAGE / TOAST BANNER ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== 1. UNAUTHENTICATED: LOGIN & SELF-SIGNUP VIEW ==================== -->
+  <div id="authSection" class="flex-grow flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-xl space-y-5">
+
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-wrdNavy to-wrdBlue text-white rounded-2xl p-6 shadow-lg border border-blue-900/30">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-sky-200 font-semibold">महाराष्ट्र शासन • जलसंपदा विभाग</p>
+            <h1 class="text-2xl sm:text-3xl font-bold mt-1">PLBC Water Monitoring</h1>
+            <p class="text-xs sm:text-sm text-slate-200 mt-1">पैठण डावा कालवा (0–208 km) • SUPERADMIN • SDO • SO • Beat Head</p>
+          </div>
+          <div class="bg-white/15 p-3 rounded-xl shrink-0">
+            <svg class="w-8 h-8 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs (Login vs Self-Signup) -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+          <button id="tabShowLogin" onclick="switchAuthTab('login')" class="py-3.5 px-4 text-sm sm:text-base font-bold text-wrdNavy border-b-2 border-wrdNavy bg-white transition">
+            अधिकारी / कर्मचारी Login
+          </button>
+          <button id="tabShowSignup" onclick="switchAuthTab('signup')" class="py-3.5 px-4 text-sm sm:text-base font-semibold text-slate-600 hover:text-wrdNavy transition">
+            + नवीन User तयार करा
+          </button>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div id="loginPanel" class="p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">प्रणालीमध्ये प्रवेश करा</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Admin Email किंवा तुमचा नियुक्त User ID व Password भरा.</p>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Admin Email किंवा User ID</label>
+              <input id="loginIdentifier" type="text" required placeholder="उदा. plbc_div1_sd06_so_001"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent focus:border-wrdAccent" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+              <div class="relative">
+                <input id="loginPassword" type="password" required placeholder="••••••••"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent focus:border-wrdAccent" />
+                <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-3 top-3 text-xs font-medium text-slate-500 hover:text-slate-800">
+                  पहा
+                </button>
+              </div>
+            </div>
+
+            <button id="btnLoginSubmit" type="submit"
+              class="w-full bg-wrdAccent hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+              <span>Login करा</span>
+            </button>
+          </form>
+
+          <div class="pt-2">
+            <button type="button" onclick="switchAuthTab('signup')"
+              class="w-full border-2 border-wrdBlue text-wrdBlue hover:bg-blue-50 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+              + नवीन User तयार करा (New User Registration)
+            </button>
+          </div>
+
+          <div class="bg-amber-50 text-amber-900 text-xs rounded-xl p-3 border border-amber-200 flex items-start gap-2">
+            <span>🔑</span>
+            <div>
+              <strong>पासवर्ड विसरलात (Forgot Password)?</strong><br/>
+              कृपया <strong>Admin</strong> यांच्याशी संपर्क साधा. Admin पासवर्ड रीसेट करून डिफॉल्ट पासवर्ड <code class="bg-amber-100 px-1.5 py-0.5 rounded font-bold text-wrdNavy">Plbc@2026#</code> करतील. त्यानंतर लॉगिन करून वरच्या मेनूमधील <strong>"🔑 पासवर्ड बदला"</strong> बटणावरून तुमचा नवीन पासवर्ड सेट करा.
+            </div>
+          </div>
+
+          <div id="loginStatusBox" class="bg-slate-100 text-slate-700 text-xs rounded-xl p-3 border border-slate-200">
+            नवीन खाते तयार करण्यासाठी वरील <strong>"+ नवीन User तयार करा"</strong> बटणावर क्लिक करा.
+          </div>
+        </div>
+
+        <!-- SELF-SIGNUP PANEL -->
+        <div id="signupPanel" class="p-6 space-y-4 hidden">
+          <div>
+            <h2 class="text-lg font-bold text-wrdNavy">नवीन User तयार करा (Self-Signup)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">कार्यालय निवडल्यावर User ID निश्चित फॉरमॅटमध्ये आपोआप तयार होईल. Password किमान 8 अक्षरी असावा.</p>
+          </div>
+
+          <div id="signupFormContainer"></div>
+        </div>
+      </div>
+
+      <!-- Optional Supabase Config Box -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <button type="button" onclick="document.getElementById('configFields').classList.toggle('hidden')"
+          class="text-xs font-bold text-wrdNavy flex items-center gap-1.5">
+          <span>⚙ Supabase Configuration पहा / बदला (ऐच्छिक)</span>
+        </button>
+        <div id="configFields" class="hidden mt-3 space-y-2.5">
+          <input id="cfgUrl" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="Supabase URL" />
+          <input id="cfgKey" type="password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="Supabase Anon/Publishable Key" />
+          <div class="flex gap-2">
+            <button type="button" onclick="saveSupabaseConfig()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Save Config</button>
+            <button type="button" onclick="resetSupabaseConfig()" class="bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Reset Default</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 2. AUTHENTICATED MAIN APPLICATION SHELL ==================== -->
+  <div id="appSection" class="hidden flex-grow flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-wrdNavy text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-sky-500/20 border border-sky-400/30 p-2 rounded-xl">
+            <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">PLBC Water Monitoring (0–208 km)</h1>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <span id="headerUserName" class="text-xs text-sky-200 font-medium">Loading...</span>
+              <span id="headerUserRole" class="text-[11px] uppercase tracking-wider bg-sky-600/60 border border-sky-400/40 px-2 py-0.5 rounded-full font-bold">ROLE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnAutoRefreshToggle" onclick="toggleAutoRefresh()" title="दर ३० सेकंदांनी ऑटो-रिफ्रेश चालू/बंद करा"
+            class="bg-emerald-600/90 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-400/40 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span id="autoRefreshLabel">Auto: ON (30s)</span>
+          </button>
+          <button onclick="refreshAllAppData(true)" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+            ↻ Refresh
+          </button>
+          <button onclick="openChangePasswordModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition">
+            🔑 पासवर्ड बदला
+          </button>
+          <button onclick="handleLogout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-wrdBlue/90 border-t border-white/10 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex space-x-1 sm:space-x-2 py-1.5 whitespace-nowrap" id="navTabsContainer">
+          <button data-tab="dashboard" onclick="switchAppTab('dashboard')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-wrdNavy shadow-sm">
+            📊 PLBC Dashboard
+          </button>
+          <button data-tab="operation" onclick="switchAppTab('operation')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
+            💧 विसर्ग / कालवा संचालन नोंद
+          </button>
+          <button data-tab="report" onclick="switchAppTab('report')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
+            📋 एकत्रित संचालन अहवाल
+          </button>
+          <button data-tab="mapping" id="navTabMapping" onclick="switchAppTab('mapping')" class="nav-tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
+            🗺️ Structure → Section Officer Mapping
+          </button>
+          <button data-tab="beats" id="navTabBeats" onclick="switchAppTab('beats')" class="nav-tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
+            📍 Beat Master
+          </button>
+          <button data-tab="users" id="navTabUsers" onclick="switchAppTab('users')" class="nav-tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
+            👤 + नवीन User तयार करा
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-grow space-y-6">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="app-view space-y-6">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-wrdNavy uppercase tracking-wide">सक्रिय सिंचन हंगाम व आवर्तन फिल्टर</p>
+            <p class="text-[11px] text-slate-500">निवडलेल्या हंगाम आणि आवर्तनानुसारच एकूण पाणी वापर (MCM/TMC) व नोंदी दिसतील</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="globalSeasonFilter" onchange="onGlobalSeasonRotationChange()"
+              class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-wrdNavy bg-sky-50/50 focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+              <option value="रब्बी 2026-27" selected>हंगाम: रब्बी 2026-27</option>
+              <option value="उन्हाळी 2027">हंगाम: उन्हाळी 2027</option>
+              <option value="खरीप 2027">हंगाम: खरीप 2027</option>
+              <option value="रब्बी 2027-28">हंगाम: रब्बी 2027-28</option>
+              <option value="उन्हाळी 2028">हंगाम: उन्हाळी 2028</option>
+              <option value="ALL">सर्व हंगाम (All Seasons)</option>
+            </select>
+            <select id="globalRotationFilter" onchange="onGlobalSeasonRotationChange()"
+              class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-wrdNavy bg-sky-50/50 focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+              <option value="1" selected>आवर्तन क्र. 1</option>
+              <option value="2">आवर्तन क्र. 2</option>
+              <option value="3">आवर्तन क्र. 3</option>
+              <option value="4">आवर्तन क्र. 4</option>
+              <option value="5">आवर्तन क्र. 5</option>
+              <option value="ALL">सर्व आवर्तने (All Rotations)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="bg-gradient-to-br from-sky-50 to-blue-100/70 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-sky-600 transition hover:shadow-md">
+            <p class="text-xs font-bold text-sky-900">धरणातून सोडलेला विसर्ग (MC-01)</p>
+            <p id="kpiHeadMcDischarge" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">0.00</p>
+            <p id="kpiHeadMcStatus" class="text-[11px] font-semibold text-sky-800/80 mt-1">Main Canal Head (Cusecs)</p>
+          </div>
+          <div id="kpiCardAll" onclick="applyKpiStatusFilter('all')"
+            class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-wrdNavy ring-2 ring-wrdNavy/10 transition hover:shadow-md">
+            <p class="text-xs font-semibold text-slate-500">एकूण Structures</p>
+            <p id="kpiTotalStructures" class="text-2xl sm:text-3xl font-bold text-wrdNavy mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">क्लिक करा: संपूर्ण यादी</p>
+          </div>
+          <div id="kpiCardOn" onclick="applyKpiStatusFilter('on')"
+            class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 hover:border-emerald-500 transition hover:shadow-md">
+            <p class="text-xs font-semibold text-slate-500">सुरू वितरिका (ON)</p>
+            <p id="kpiActiveStructures" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+            <p class="text-[11px] text-emerald-700/80 mt-1">CR व MC-01 वगळून</p>
+          </div>
+          <div onclick="applyKpiStatusFilter('on')"
+            class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 hover:border-sky-400 transition hover:shadow-md">
+            <p class="text-xs font-semibold text-slate-500">वितरिका चालू विसर्ग</p>
+            <p id="kpiTotalDischarge" class="text-2xl sm:text-3xl font-bold text-wrdAccent mt-1">0.00</p>
+            <p class="text-[11px] text-slate-400 mt-1">फक्त वितरिका बेरीज (Cusecs)</p>
+          </div>
+          <div id="kpiCardTail" onclick="applyKpiStatusFilter('tail')"
+            class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 hover:border-indigo-500 transition hover:shadow-md">
+            <p class="text-xs font-semibold text-slate-500">Tail Reached (टेल)</p>
+            <p id="kpiTailReached" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">क्लिक करा: Tail यादी</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800">Structures सद्यस्थिती (Live Status)</h2>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">● सुरू (वर)</span>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800">● बंद (खाली)</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">सध्याचा विसर्ग, स्थिती आणि टेल रिच माहिती (सुरू असलेले स्ट्रक्चर नेहमी वर दिसतील)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="dashSearchInput" type="text" oninput="renderDashboardTables()" placeholder="Structure नाव / ID शोधा..."
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+              <select id="dashStatusFilter" onchange="onDashDropdownFilterChange()"
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="all">सर्व स्थिती (सुरू वर + बंद खाली)</option>
+                <option value="on">फक्त सुरू (ON)</option>
+                <option value="off">फक्त बंद (OFF)</option>
+                <option value="tail">Tail Reached</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600">
+                  <th class="py-3 px-4 font-bold">Structure</th>
+                  <th class="py-3 px-4 font-bold">प्रकार / साखळी</th>
+                  <th class="py-3 px-4 font-bold">चालू विसर्ग (Cusecs)</th>
+                  <th class="py-3 px-4 font-bold">स्थिती</th>
+                  <th class="py-3 px-4 font-bold">पाळी / शिल्लक दिवस</th>
+                  <th class="py-3 px-4 font-bold">सुरू तारीख / वेळ</th>
+                  <th class="py-3 px-4 font-bold">एकूण पाणी वापर (MCM / TMC)</th>
+                  <th class="py-3 px-4 font-bold">कोणी अपडेट केले</th>
+                  <th class="py-3 px-4 font-bold">Tail Reach</th>
+                </tr>
+              </thead>
+              <tbody id="structuresTableBody" class="divide-y divide-slate-200/70 text-xs sm:text-sm">
+                <tr><td colspan="9" class="py-6 text-center text-slate-400">डेटा लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">अलीकडील कालवा संचालन नोंदी (Recent Events)</h2>
+            <p class="text-xs text-slate-500">शेवटच्या ५० विसर्ग व संचालन नोंदी</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600">
+                  <th class="py-3 px-4 font-bold">वेळ (Event Time)</th>
+                  <th class="py-3 px-4 font-bold">Structure</th>
+                  <th class="py-3 px-4 font-bold">प्रकार (Event)</th>
+                  <th class="py-3 px-4 font-bold">विसर्ग / पाळी</th>
+                  <th class="py-3 px-4 font-bold">कोणी नोंदवले</th>
+                  <th class="py-3 px-4 font-bold">शेरा (Remarks)</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <tr><td colspan="6" class="py-6 text-center text-slate-400">नोंदी लोड होत आहेत...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3 (REPORT): CONSOLIDATED OPERATION REPORT ==================== -->
+      <section id="view-report" class="app-view hidden space-y-6">
+        <div id="reportPrintArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-bold text-wrdBlue uppercase">महाराष्ट्र शासन • जलसंपदा विभाग • पैठण डावा कालवा (0–208 km)</p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">एकत्रित संचालन व एकूण पाणी वापर अहवाल (Consolidated Water Use Report)</h2>
+              <p id="reportGeneratedMeta" class="text-xs text-slate-500">सर्व वितरिकांचा चालू विसर्ग, शिल्लक दिवस, विसर्ग बदल नोंदी व एकूण पाणी वापर (MCM)</p>
+            </div>
+            <div class="no-print flex flex-wrap items-center gap-2">
+              <select id="reportSeasonFilter" onchange="onReportSeasonRotationChange()"
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-wrdNavy bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="रब्बी 2026-27" selected>हंगाम: रब्बी 2026-27</option>
+                <option value="उन्हाळी 2027">हंगाम: उन्हाळी 2027</option>
+                <option value="खरीप 2027">हंगाम: खरीप 2027</option>
+                <option value="रब्बी 2027-28">हंगाम: रब्बी 2027-28</option>
+                <option value="उन्हाळी 2028">हंगाम: उन्हाळी 2028</option>
+                <option value="ALL">सर्व हंगाम (All Seasons)</option>
+              </select>
+              <select id="reportRotationFilter" onchange="onReportSeasonRotationChange()"
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-wrdNavy bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="1" selected>आवर्तन क्र. 1</option>
+                <option value="2">आवर्तन क्र. 2</option>
+                <option value="3">आवर्तन क्र. 3</option>
+                <option value="4">आवर्तन क्र. 4</option>
+                <option value="5">आवर्तन क्र. 5</option>
+                <option value="ALL">सर्व आवर्तने (All Rotations)</option>
+              </select>
+              <button type="button" id="btnToggleAllLogs" onclick="toggleAllReportLogs()"
+                class="bg-slate-100 hover:bg-slate-200 text-wrdNavy border border-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl transition">
+                👁️ सर्व Logs उघडा
+              </button>
+              <button onclick="printConsolidatedReport()" class="bg-wrdNavy hover:bg-wrdBlue text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition">
+                🖨️ अहवाल Print / PDF Save करा
+              </button>
+            </div>
+          </div>
+          <div id="reportSummaryBanner" class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600">
+                  <th class="py-3 px-3 font-bold">अ.क्र.</th>
+                  <th class="py-3 px-3 font-bold">Structure ID व नाव</th>
+                  <th class="py-3 px-3 font-bold">स्थिती</th>
+                  <th class="py-3 px-3 font-bold">चालू विसर्ग (Cusecs)</th>
+                  <th class="py-3 px-3 font-bold">पाळी / शिल्लक दिवस</th>
+                  <th class="py-3 px-3 font-bold">सुरू तारीख / वेळ</th>
+                  <th class="py-3 px-3 font-bold">एकूण पाणी वापर (MCM)</th>
+                  <th class="py-3 px-3 font-bold">विसर्ग बदल नोंदी (Logs)</th>
+                  <th class="py-3 px-3 font-bold">कोणी अपडेट केले</th>
+                  <th class="py-3 px-3 font-bold">Tail</th>
+                </tr>
+              </thead>
+              <tbody id="consolidatedReportTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                <tr><td colspan="10" class="py-6 text-center text-slate-400">अहवाल लोड होत आहे...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CANAL OPERATION / DISCHARGE ENTRY ==================== -->
+      <section id="view-operation" class="app-view hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-wrdNavy">विसर्ग / कालवा संचालन नोंद (Discharge Entry)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">वितरिका किंवा लघुकालव्याचा चालू विसर्ग, स्वतंत्र Tail Reached व संचालन नोंदवा.</p>
+            </div>
+
+            <form id="operationForm" onsubmit="submitCanalOperation(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-sky-50/70 p-3.5 rounded-xl border border-sky-200">
+                <div>
+                  <label class="block text-xs font-bold text-wrdNavy mb-1">सिंचन हंगाम (Season) *</label>
+                  <select id="opSeason" required onchange="syncOpSeasonToGlobal()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                    <option value="रब्बी 2026-27" selected>रब्बी 2026-27</option>
+                    <option value="उन्हाळी 2027">उन्हाळी 2027</option>
+                    <option value="खरीप 2027">खरीप 2027</option>
+                    <option value="रब्बी 2027-28">रब्बी 2027-28</option>
+                    <option value="उन्हाळी 2028">उन्हाळी 2028</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-wrdNavy mb-1">आवर्तन क्रमांक (Rotation No.) *</label>
+                  <select id="opRotationNo" required onchange="syncOpSeasonToGlobal()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                    <option value="1" selected>आवर्तन क्र. 1</option>
+                    <option value="2">आवर्तन क्र. 2</option>
+                    <option value="3">आवर्तन क्र. 3</option>
+                    <option value="4">आवर्तन क्र. 4</option>
+                    <option value="5">आवर्तन क्र. 5</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Structure निवडा *</label>
+                <select id="opStructureSelect" required onchange="onOpStructureChange()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                  <option value="">— Structure निवडा —</option>
+                </select>
+                <p id="opStructureInfo" class="text-xs text-slate-500 mt-1"></p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">संचालन प्रकार (Event Type) *</label>
+                  <select id="opEventType" required onchange="onOpEventTypeChange()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                    <option value="OPEN">सुरू केले (OPEN / START)</option>
+                    <option value="DISCHARGE_CHANGE">विसर्ग बदल (DISCHARGE CHANGE)</option>
+                    <option value="TAIL_REACHED">फक्त Tail Reached नोंद (होय / Yes)</option>
+                    <option value="CLOSE">बंद केले (CLOSE / STOP)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">चालू विसर्ग (Cusecs) *</label>
+                  <input id="opDischarge" type="number" step="0.01" min="0" required placeholder="उदा. 12.50"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">संचालन तारीख व वेळ (Date & Time) *</label>
+                <input id="opEventDateTime" type="datetime-local" required
+                  class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Tail Reach (शेवटपर्यंत पाणी पोहोचले?)</label>
+                  <select id="opTailReached"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                    <option value="false">नाही (No)</option>
+                    <option value="true">होय (Yes - Tail Reached)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">पाळी कालावधी (Rotation Days - ऐच्छिक)</label>
+                  <input id="opRotationDays" type="number" min="0" placeholder="उदा. 7"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">शेरा / टीप (Remarks - ऐच्छिक)</label>
+                <input id="opRemarks" type="text" placeholder="उदा. पाळी क्र. २ नुसार विसर्ग सोडला"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+              </div>
+
+              <button id="btnSaveOperation" type="submit"
+                class="w-full bg-wrdAccent hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+                Operation नोंद Save करा व पावती तयार करा
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div id="receiptPrintArea" class="bg-white rounded-2xl shadow-sm border-2 border-wrdNavy/20 p-5 sm:p-6 space-y-4">
+              <div class="border-b-2 border-wrdNavy pb-3 text-center">
+                <p class="text-[11px] font-bold text-slate-500 uppercase">महाराष्ट्र शासन • जलसंपदा विभाग</p>
+                <h3 class="text-base font-bold text-wrdNavy mt-0.5">पैठण डावा कालवा (PLBC 0–208 km)</h3>
+                <span class="inline-block mt-1 bg-sky-100 text-wrdNavy text-[11px] font-bold px-3 py-0.5 rounded-full">
+                  डिजिटल विसर्ग संचालन पावती
+                </span>
+              </div>
+
+              <div id="receiptBody" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <p class="text-center text-slate-400 py-8">डावीकडील फॉर्म भरून <strong>Save</strong> केल्यावर येथे अधिकृत डिजिटल पावती तयार होईल.</p>
+              </div>
+
+              <div id="receiptActions" class="hidden pt-3 border-t border-slate-200 flex gap-2">
+                <button type="button" onclick="window.print()" class="flex-1 bg-wrdNavy hover:bg-wrdBlue text-white text-xs font-bold py-2.5 px-3 rounded-xl transition">
+                  🖨️ पावती Print / PDF Save करा
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: STRUCTURE -> SECTION OFFICER MAPPING ==================== -->
+      <section id="view-mapping" class="app-view hidden">
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-wrdNavy">Structure → Section Officer Mapping</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ही स्क्रीन <code class="bg-slate-100 px-1 rounded">plbc_structure_mapping</code> टेबल अपडेट करते.</p>
+            </div>
+            <button type="button" onclick="refreshAllAppData(true)" class="border border-slate-300 hover:bg-slate-50 text-xs font-bold px-3 py-1.5 rounded-lg">
+              REFRESH
+            </button>
+          </div>
+
+          <form onsubmit="saveStructureMapping(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Structure निवडा *</label>
+              <select id="mapStructureSelect" required onchange="onMapStructureSelect()"
+                class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="">— Structure निवडा —</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Subdivision Mapping *</label>
+              <select id="mapSubdivSelect" required onchange="onMapSubdivChange()"
+                class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="">— Subdivision निवडा —</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Branch / Section Officer Mapping (ऐच्छिक)</label>
+              <select id="mapBranchSelect" onchange="onMapBranchChange()"
+                class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="">— Branch / Section Officer निवडा —</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Beat Mapping (ऐच्छिक)</label>
+              <select id="mapBeatSelect"
+                class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="">— बीट (ऐच्छिक) —</option>
+              </select>
+            </div>
+
+            <button id="btnSaveMapping" type="submit"
+              class="w-full bg-wrdBlue hover:bg-wrdNavy text-white font-bold py-3 px-4 rounded-xl shadow transition">
+              Save Structure Mapping
+            </button>
+          </form>
+
+          <div id="mappingStatusBox" class="bg-slate-100 text-slate-700 text-xs rounded-xl p-3 border border-slate-200">
+            माहिती लोड होत आहे...
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: BEAT MASTER ==================== -->
+      <section id="view-beats" class="app-view hidden">
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-wrdNavy">Beat Master (नवीन बीट तयार करा)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">संबंधित Branch (शाखा) अंतर्गत नवीन Beat जोडा.</p>
+          </div>
+
+          <form onsubmit="createNewBeat(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Branch निवडा *</label>
+              <select id="beatBranchSelect" required
+                class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+                <option value="">— Branch निवडा —</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Beat चे नाव *</label>
+                <input id="beatNameInput" type="text" required placeholder="उदा. Beat No. 1 (0-10 km)"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Beat Code (ऐच्छिक)</label>
+                <input id="beatCodeInput" type="text" placeholder="उदा. BT01"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+              </div>
+            </div>
+
+            <button id="btnSaveBeat" type="submit"
+              class="w-full bg-wrdAccent hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+              नवीन Beat Save करा
+            </button>
+          </form>
+
+          <div class="pt-2">
+            <h3 class="text-xs font-bold uppercase text-slate-500 mb-2">उपलब्ध Beats यादी (<span id="beatTotalCount">0</span>)</h3>
+            <div id="beatsListPreview" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: ADMIN / SDO CREATE USER & ADMIN PASSWORD RESET ==================== -->
+      <section id="view-users" class="app-view hidden space-y-6">
+        <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-wrdNavy">नवीन अधिकारी / कर्मचारी खाते तयार करा</h2>
+            <p class="text-xs text-slate-500 mt-0.5">कार्यालय निवडल्यावर User ID आपोआप तयार होईल आणि कार्यालय अधिकार मॅप होतील.</p>
+          </div>
+          <div id="adminUserFormContainer"></div>
+        </div>
+
+        <div id="adminPasswordResetCard" class="hidden max-w-xl mx-auto bg-white rounded-2xl shadow-sm border-2 border-amber-400 p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block bg-amber-100 text-amber-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1">फक्त Admin अधिकार</span>
+              <h2 class="text-lg font-bold text-wrdNavy">🔑 User Password Reset करा (Default: Plbc@2026#)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">एखादा अधिकारी/कर्मचारी पासवर्ड विसरल्यास येथून त्याचा पासवर्ड डिफॉल्ट <strong class="text-wrdNavy">Plbc@2026#</strong> वर रीसेट करा.</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleAdminResetUserPassword(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">अधिकारी / कर्मचारी निवडा *</label>
+              <select id="adminResetTargetUserSelect" required
+                class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="">— User निवडा —</option>
+              </select>
+            </div>
+
+            <button type="submit" id="btnAdminResetPassSubmit"
+              class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+              🔄 Password रीसेट करून Plbc@2026# करा
+            </button>
+
+            <div id="adminResetPassStatusBox" class="bg-slate-100 text-slate-700 text-xs rounded-xl p-3 border border-slate-200">
+              निवडलेल्या युझरचा पासवर्ड रीसेट केल्यावर तो <strong>Plbc@2026#</strong> टाकून लॉगिन करू शकेल व नंतर स्वतःचा नवीन पासवर्ड बदलू शकेल.
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== CHANGE PASSWORD MODAL (ALL USERS) ==================== -->
+  <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-wrdNavy">🔑 नवीन पासवर्ड सेट करा (Change Password)</h3>
+        <button type="button" onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">जर तुम्ही डिफॉल्ट पासवर्ड (<code>Plbc@2026#</code>) ने लॉगिन केले असेल, तर येथे तुमचा स्वतःचा नवीन मजबूत पासवर्ड सेट करा (किमान ८ अक्षरे).</p>
+      <form onsubmit="submitChangePassword(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">नवीन Password *</label>
+          <div class="relative">
+            <input id="newUserPassword" type="password" required minlength="8" placeholder="नवीन पासवर्ड टाका (किमान ८ अक्षरे)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+            <button type="button" onclick="togglePassword('newUserPassword')" class="absolute right-3 top-2.5 text-xs font-medium text-slate-500 hover:text-slate-800">पहा</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">नवीन Password पुन्हा टाका (Confirm) *</label>
+          <div class="relative">
+            <input id="confirmUserPassword" type="password" required minlength="8" placeholder="पासवर्डची खात्री करा"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+            <button type="button" onclick="togglePassword('confirmUserPassword')" class="absolute right-3 top-2.5 text-xs font-medium text-slate-500 hover:text-slate-800">पहा</button>
+          </div>
+        </div>
+        <div id="changePasswordStatusBox" class="hidden text-xs rounded-xl p-2.5"></div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" id="btnSubmitNewPass" class="flex-1 bg-wrdAccent hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+            पासवर्ड अपडेट करा
+          </button>
+          <button type="button" onclick="closeChangePasswordModal()"
+            class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-sm transition">
+            रद्द करा
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== GLOBAL FOOTER ==================== -->
+  <footer class="py-4 px-4 text-center border-t border-slate-200/80 bg-white/60 mt-auto">
+    <p class="text-[11px] text-slate-500 leading-relaxed">
+      App Developed by <span class="font-semibold text-slate-700">Suresh Bhange, Sub Divisional Officer</span> &bull; &copy; 2026 All Rights Reserved
+    </p>
+  </footer>
+
+  <!-- ==================== REUSABLE USER CREATION FORM TEMPLATE ==================== -->
+  <template id="userCreateFormTemplate">
+    <form class="user-create-form space-y-3.5" onsubmit="handleCreateUserSubmit(event, this)">
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">पूर्ण नाव (कर्मचाऱ्याचे पूर्ण नाव) *</label>
+        <input name="fullName" type="text" required placeholder="उदा. श्री. राजेंद्र पाटील"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+      </div>
+
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Role निवडा *</label>
+        <select name="role" onchange="onUserFormRoleOrOrgChange(this.form)"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+          <option value="ce">CE</option>
+          <option value="se">SE</option>
+          <option value="ee1">EE1</option>
+          <option value="ee2">EE2</option>
+          <option value="sdo">SDO</option>
+          <option value="section_officer" selected>Section Officer</option>
+          <option value="division_officer">Division Officer</option>
+          <option value="subdivision_officer">Subdivision Officer</option>
+          <option value="branch_officer">Branch Officer</option>
+          <option value="beat_head">Beat Head</option>
+          <option value="staff">Staff</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Division</label>
+        <select name="divisionId" onchange="onUserFormDivChange(this.form)"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+          <option value="">— Division निवडा —</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Subdivision</label>
+        <select name="subdivisionId" onchange="onUserFormSubdivChange(this.form)"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+          <option value="">— Subdivision निवडा —</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Branch (Section Office)</label>
+        <select name="branchId" onchange="onUserFormBranchChange(this.form)"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+          <option value="">— Branch निवडा —</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Beat</label>
+        <select name="beatId" onchange="onUserFormRoleOrOrgChange(this.form)"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white whitespace-normal focus:outline-none focus:ring-2 focus:ring-wrdAccent">
+          <option value="">— Beat निवडा —</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">User ID (Auto Generate)</label>
+        <input name="autoUsername" type="text" readonly
+          class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm font-bold text-wrdNavy" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs sm:text-sm font-semibold text-slate-700">Initial Password (Default: Plbc@2026#) *</label>
+          <button type="button" onclick="this.form.elements['password'].value='Plbc@2026#'; this.form.elements['password'].type='text';"
+            class="text-[11px] font-bold text-wrdAccent hover:underline">
+            Plbc@2026# वापरा
+          </button>
+        </div>
+        <input name="password" type="text" required minlength="8" value="Plbc@2026#" placeholder="किमान 8 अक्षरे व अंक"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-wrdNavy focus:outline-none focus:ring-2 focus:ring-wrdAccent" />
+      </div>
+
+      <button type="submit" name="submitBtn"
+        class="w-full bg-wrdAccent hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl shadow transition">
+        Create User
+      </button>
+
+      <div class="create-user-status bg-slate-100 text-slate-700 text-xs rounded-xl p-3 border border-slate-200">
+        कार्यालय माहिती लोड होत आहे...
+      </div>
+    </form>
+  </template>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    const DEFAULT_SB_URL = "https://avcnvqqrhzdymehxxouh.supabase.co";
+    const DEFAULT_SB_KEY = "sb_publishable_mDDvfpPt99i_rRonuwy_kw_SKb67eB1";
+    const STORAGE_KEY = "plbc_web_session_v1";
+
+    function getSbUrl() {
+      return (localStorage.getItem("plbc_sb_url") || DEFAULT_SB_URL).trim().replace(/\/$/, "");
+    }
+    function getSbKey() {
+      return (localStorage.getItem("plbc_sb_key") || DEFAULT_SB_KEY).trim();
+    }
+    function getSession() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+    function saveSession(sessionObj) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionObj));
+    }
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    let orgData = {
+      divisions: [],
+      subdivisions: [],
+      branches: [],
+      beats: [],
+      profiles: [],
+      userMappings: [],
+      structures: [],
+      structureMappings: [],
+      operationEvents: []
+    };
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-wrdNavy text-white"
+      };
+      const el = document.createElement("div");
+      el.className = `${colors[type] || colors.info} rounded-xl shadow-lg px-4 py-3 text-xs sm:text-sm font-medium mb-2 transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 4000);
+    }
+
+    function togglePassword(inputId) {
+      const el = document.getElementById(inputId);
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function saveSupabaseConfig() {
+      const u = document.getElementById("cfgUrl").value.trim();
+      const k = document.getElementById("cfgKey").value.trim();
+      if (u) localStorage.setItem("plbc_sb_url", u.replace(/\/$/, ""));
+      if (k) localStorage.setItem("plbc_sb_key", k);
+      showToast("Supabase Configuration सेव्ह झाले.", "success");
+      loadPublicOrgData();
+    }
+
+    function resetSupabaseConfig() {
+      localStorage.removeItem("plbc_sb_url");
+      localStorage.removeItem("plbc_sb_key");
+      document.getElementById("cfgUrl").value = DEFAULT_SB_URL;
+      document.getElementById("cfgKey").value = DEFAULT_SB_KEY;
+      showToast("Default Configuration पुनर्संचयित केले.", "info");
+      loadPublicOrgData();
+    }
+
+    let refreshTokenPromise = null;
+    async function ensureValidAccessToken(forceRefresh = false) {
+      const session = getSession();
+      if (!session || !session.access_token) return getSbKey();
+
+      const now = Date.now();
+      const isExpiringSoon = session.expires_at && (now > (session.expires_at - 120000));
+      if (!forceRefresh && !isExpiringSoon) {
+        return session.access_token;
+      }
+
+      if (!session.refresh_token) return session.access_token;
+
+      if (!refreshTokenPromise) {
+        refreshTokenPromise = (async () => {
+          try {
+            const resp = await fetch(`${getSbUrl()}/auth/v1/token?grant_type=refresh_token`, {
+              method: "POST",
+              headers: {
+                "apikey": getSbKey(),
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ refresh_token: session.refresh_token })
+            });
+            const data = await resp.json();
+            if (resp.ok && data?.access_token) {
+              const updated = {
+                ...session,
+                access_token: data.access_token,
+                refresh_token: data.refresh_token || session.refresh_token,
+                expires_at: Date.now() + (Number(data.expires_in || 3600) * 1000)
+              };
+              saveSession(updated);
+              return updated.access_token;
+            }
+          } catch (_) {
+          } finally {
+            refreshTokenPromise = null;
+          }
+          return session.access_token;
+        })();
+      }
+      return await refreshTokenPromise;
+    }
+
+    async function sbFetch(path, options = {}, retried = false) {
+      const token = await ensureValidAccessToken(false);
+      const headers = {
+        "apikey": getSbKey(),
+        "Authorization": `Bearer ${token}`,
+        ...(options.headers || {})
+      };
+      const resp = await fetch(`${getSbUrl()}${path}`, {
+        ...options,
+        headers
+      });
+      if (resp.status === 401 && !retried && getSession()?.refresh_token) {
+        await ensureValidAccessToken(true);
+        return sbFetch(path, options, true);
+      }
+      const text = await resp.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      if (!resp.ok) {
+        const msg = data?.error_description || data?.message || data?.msg || data?.error || `HTTP ${resp.status}`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function switchAuthTab(tab) {
+      const loginPanel = document.getElementById("loginPanel");
+      const signupPanel = document.getElementById("signupPanel");
+      const btnLogin = document.getElementById("tabShowLogin");
+      const btnSignup = document.getElementById("tabShowSignup");
+
+      if (tab === "login") {
+        loginPanel.classList.remove("hidden");
+        signupPanel.classList.add("hidden");
+        btnLogin.className = "py-3.5 px-4 text-sm sm:text-base font-bold text-wrdNavy border-b-2 border-wrdNavy bg-white transition";
+        btnSignup.className = "py-3.5 px-4 text-sm sm:text-base font-semibold text-slate-600 hover:text-wrdNavy transition";
+      } else {
+        loginPanel.classList.add("hidden");
+        signupPanel.classList.remove("hidden");
+        btnSignup.className = "py-3.5 px-4 text-sm sm:text-base font-bold text-wrdNavy border-b-2 border-wrdNavy bg-white transition";
+        btnLogin.className = "py-3.5 px-4 text-sm sm:text-base font-semibold text-slate-600 hover:text-wrdNavy transition";
+        if (orgData.divisions.length === 0) loadPublicOrgData();
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("btnLoginSubmit");
+      const statusBox = document.getElementById("loginStatusBox");
+
+      if (!identifier || !password) return;
+
+      const email = identifier.includes("@")
+        ? identifier.toLowerCase()
+        : `${identifier.toLowerCase()}@plbc-wrd.com`;
+
+      btn.disabled = true;
+      btn.textContent = "Login तपासत आहे...";
+      statusBox.textContent = "कृपया प्रतीक्षा करा...";
+
+      try {
+        const authRes = await fetch(`${getSbUrl()}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "apikey": getSbKey(),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const authData = await authRes.json();
+        if (!authRes.ok) {
+          throw new Error(authData.error_description || authData.msg || "चुकीचा User ID किंवा Password.");
+        }
+
+        const token = authData.access_token;
+        const refreshToken = authData.refresh_token || null;
+        const expiresIn = Number(authData.expires_in || 3600);
+        const expiresAt = Date.now() + (expiresIn * 1000);
+        const uid = authData.user.id;
+
+        const profResp = await fetch(`${getSbUrl()}/rest/v1/profiles?id=eq.${uid}&select=id,full_name,username,role,division_id,is_active`, {
+          headers: { "apikey": getSbKey(), "Authorization": `Bearer ${token}` }
+        });
+        const profiles = await profResp.json();
+        const profile = profiles?.[0] || { id: uid, full_name: identifier, username: identifier, role: "staff", is_active: true };
+
+        if (profile.is_active === false) {
+          throw new Error("हा User Inactive आहे. कृपया Admin / SDO शी संपर्क करा.");
+        }
+
+        const mapResp = await fetch(`${getSbUrl()}/rest/v1/user_mappings?user_id=eq.${uid}&select=*`, {
+          headers: { "apikey": getSbKey(), "Authorization": `Bearer ${token}` }
+        });
+        const mappings = await mapResp.json();
+        const uMap = mappings?.[0] || {};
+
+        const sessionObj = {
+          access_token: token,
+          refresh_token: refreshToken,
+          expires_at: expiresAt,
+          user_id: uid,
+          full_name: profile.full_name || identifier,
+          username: profile.username || identifier,
+          role: profile.role || "staff",
+          division_id: uMap.division_id || profile.division_id || null,
+          subdivision_id: uMap.subdivision_id || null,
+          branch_id: uMap.branch_id || null,
+          beat_id: uMap.beat_id || null
+        };
+
+        saveSession(sessionObj);
+        showToast(`स्वागत आहे, ${sessionObj.full_name}!`, "success");
+        enterAuthenticatedApp();
+      } catch (err) {
+        statusBox.innerHTML = `<span class="text-rose-600 font-semibold">Login Error: ${err.message}</span>`;
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login करा";
+      }
+    }
+
+    function handleLogout() {
+      stopAutoRefreshTimer();
+      clearSession();
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+      switchAuthTab("login");
+      showToast("यशस्वीरीत्या Logout झाले.", "info");
+    }
+
+    function mountUserCreateForms() {
+      const tpl = document.getElementById("userCreateFormTemplate");
+      ["signupFormContainer", "adminUserFormContainer"].forEach(containerId => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        container.appendChild(tpl.content.cloneNode(true));
+      });
+    }
+
+    async function loadPublicOrgData() {
+      try {
+        const [divisions, subdivisions, branches, beats, profiles] = await Promise.all([
+          sbFetch("/rest/v1/divisions?select=*&order=name").catch(() => []),
+          sbFetch("/rest/v1/subdivisions?select=*&order=name").catch(() => []),
+          sbFetch("/rest/v1/branches?select=*&order=name").catch(() => []),
+          sbFetch("/rest/v1/beats?select=*&order=name").catch(() => []),
+          sbFetch("/rest/v1/profiles?select=id,full_name,username,role,division_id,is_active&order=full_name").catch(() => [])
+        ]);
+
+        orgData.divisions = divisions || [];
+        orgData.subdivisions = subdivisions || [];
+        orgData.branches = branches || [];
+        orgData.beats = beats || [];
+        orgData.profiles = profiles || [];
+
+        document.querySelectorAll(".user-create-form").forEach(form => {
+          populateFormDivisions(form);
+          onUserFormRoleOrOrgChange(form);
+          const statusEl = form.querySelector(".create-user-status");
+          statusEl.textContent = `तयार. (${orgData.divisions.length} Divisions, ${orgData.subdivisions.length} Subdivisions लोड)`;
+        });
+
+        const resetSel = document.getElementById("adminResetTargetUserSelect");
+        if (resetSel) {
+          const prevVal = resetSel.value;
+          resetSel.innerHTML = `<option value="">— अधिकारी / कर्मचारी निवडा (${orgData.profiles.length}) —</option>` +
+            orgData.profiles.map(p => `<option value="${p.id}">${p.full_name || p.username} (${p.username || ""}) — ${(p.role || "").toUpperCase()}</option>`).join("");
+          if (prevVal) resetSel.value = prevVal;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function populateFormDivisions(form) {
+      const divSel = form.elements["divisionId"];
+      divSel.innerHTML = `<option value="">— Division निवडा —</option>` +
+        orgData.divisions.map(d => `<option value="${d.id}">${d.name}${d.code ? ` (${d.code})` : ""}</option>`).join("");
+    }
+
+    function onUserFormDivChange(form) {
+      const divId = form.elements["divisionId"].value;
+      const subSel = form.elements["subdivisionId"];
+      const filtered = divId ? orgData.subdivisions.filter(s => s.division_id === divId) : [];
+      subSel.innerHTML = `<option value="">— Subdivision निवडा —</option>` +
+        filtered.map(s => `<option value="${s.id}">${s.name}${s.code ? ` (${s.code})` : ""}</option>`).join("");
+      onUserFormSubdivChange(form);
+    }
+
+    function onUserFormSubdivChange(form) {
+      const subId = form.elements["subdivisionId"].value;
+      const brSel = form.elements["branchId"];
+      const filtered = subId ? orgData.branches.filter(b => b.subdivision_id === subId) : [];
+      brSel.innerHTML = `<option value="">— Branch निवडा —</option>` +
+        filtered.map(b => `<option value="${b.id}">${b.name}${b.code ? ` (${b.code})` : ""}</option>`).join("");
+      onUserFormBranchChange(form);
+    }
+
+    function onUserFormBranchChange(form) {
+      const brId = form.elements["branchId"].value;
+      const btSel = form.elements["beatId"];
+      const filtered = brId ? orgData.beats.filter(bt => bt.branch_id === brId) : [];
+      btSel.innerHTML = `<option value="">— Beat निवडा —</option>` +
+        filtered.map(bt => `<option value="${bt.id}">${bt.name}${bt.code ? ` (${bt.code})` : ""}</option>`).join("");
+      onUserFormRoleOrOrgChange(form);
+    }
+
+    function officeToken(text, fallback, preferred) {
+      const s = text || "";
+      const m1 = s.match(new RegExp(`${preferred}\\d+`, "i"));
+      if (m1) return m1[0].toUpperCase();
+      const m2 = s.match(/DIV\d+|SD\d+|BR\d+|BT\d+/i);
+      if (m2) return m2[0].toUpperCase();
+      const clean = s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      return clean.slice(-6) || fallback;
+    }
+
+    function onUserFormRoleOrOrgChange(form) {
+      const role = form.elements["role"].value;
+      const divId = form.elements["divisionId"].value;
+      const subId = form.elements["subdivisionId"].value;
+      const brId = form.elements["branchId"].value;
+      const btId = form.elements["beatId"].value;
+
+      const enabled =
+        ["ce", "se", "ee1", "ee2"].includes(role) ? [] :
+        role === "division_officer" ? ["d"] :
+        ["sdo", "subdivision_officer"].includes(role) ? ["d", "s"] :
+        ["section_officer", "branch_officer"].includes(role) ? ["d", "s", "b"] :
+        ["d", "s", "b", "bt"];
+
+      form.elements["divisionId"].disabled = !enabled.includes("d");
+      form.elements["subdivisionId"].disabled = !enabled.includes("s");
+      form.elements["branchId"].disabled = !enabled.includes("b");
+      form.elements["beatId"].disabled = !enabled.includes("bt");
+
+      const d = orgData.divisions.find(x => x.id === divId);
+      const sub = orgData.subdivisions.find(x => x.id === subId);
+      const br = orgData.branches.find(x => x.id === brId);
+      const bt = orgData.beats.find(x => x.id === btId);
+
+      const parts = ["PLBC"];
+      if (role === "ce") parts.push("CE");
+      else if (role === "se") parts.push("SE");
+      else if (role === "ee1") parts.push("EE1");
+      else if (role === "ee2") parts.push("EE2");
+      else if (role === "sdo") parts.push("SDO");
+      else if (role === "section_officer") {
+        parts.push(officeToken(d?.code || d?.id || d?.name, "DIV", "DIV"), officeToken(sub?.code || sub?.name, "SD", "SD"), "SO");
+      } else if (role === "division_officer") {
+        parts.push(officeToken(d?.code || d?.id || d?.name, "DIV", "DIV"));
+      } else if (role === "subdivision_officer") {
+        parts.push(officeToken(d?.code || d?.id || d?.name, "DIV", "DIV"), officeToken(sub?.code || sub?.name, "SD", "SD"));
+      } else if (role === "branch_officer") {
+        parts.push(officeToken(d?.code || d?.id || d?.name, "DIV", "DIV"), officeToken(sub?.code || sub?.name, "SD", "SD"), officeToken(br?.code || br?.name, "BR", "BR"));
+      } else if (role === "beat_head") {
+        parts.push(officeToken(d?.code || d?.id || d?.name, "DIV", "DIV"), officeToken(sub?.code || sub?.name, "SD", "SD"), officeToken(br?.code || br?.name, "BR", "BR"), officeToken(bt?.code || bt?.name, "BT", "BT"));
+      } else {
+        parts.push(officeToken(d?.code || d?.id || d?.name, "DIV", "DIV"), officeToken(sub?.code || sub?.name, "SD", "SD"), officeToken(br?.code || br?.name, "BR", "BR"), "STAFF");
+      }
+
+      const prefix = parts.join("_") + "_";
+      let maxNum = 0;
+      orgData.profiles.forEach(p => {
+        if (p.username && p.username.toUpperCase().startsWith(prefix)) {
+          const suffix = parseInt(p.username.slice(prefix.length), 10);
+          if (!isNaN(suffix) && suffix > maxNum) maxNum = suffix;
+        }
+      });
+
+      form.elements["autoUsername"].value = prefix + String(maxNum + 1).padStart(3, "0");
+    }
+
+    async function handleCreateUserSubmit(e, form) {
+      e.preventDefault();
+      onUserFormRoleOrOrgChange(form);
+
+      const fullName = form.elements["fullName"].value.trim();
+      const role = form.elements["role"].value;
+      const username = form.elements["autoUsername"].value.trim().toLowerCase();
+      const password = form.elements["password"].value;
+      const divId = form.elements["divisionId"].value || null;
+      const subId = form.elements["subdivisionId"].value || null;
+      const brId = form.elements["branchId"].value || null;
+      const btId = form.elements["beatId"].value || null;
+      const statusBox = form.querySelector(".create-user-status");
+      const btn = form.elements["submitBtn"];
+
+      if (role === "sdo" && !subId) { statusBox.textContent = "Error: SDO साठी Subdivision निवडा."; return; }
+      if (role === "section_officer" && !brId) { statusBox.textContent = "Error: Section Officer साठी Branch निवडा."; return; }
+      if (role === "division_officer" && !divId) { statusBox.textContent = "Error: Division Officer साठी Division निवडा."; return; }
+      if (role === "subdivision_officer" && !subId) { statusBox.textContent = "Error: Subdivision Officer साठी Subdivision निवडा."; return; }
+      if (role === "branch_officer" && !brId) { statusBox.textContent = "Error: Branch Officer साठी Branch निवडा."; return; }
+      if (role === "beat_head" && !btId) { statusBox.textContent = "Error: Beat Head साठी Beat आवश्यक आहे."; return; }
+
+      const payload = {
+        full_name: fullName,
+        username: username,
+        password: password,
+        role: role,
+        division_id: ["ce", "se", "ee1", "ee2"].includes(role) ? null : divId,
+        subdivision_id: ["ce", "se", "ee1", "ee2", "division_officer"].includes(role) ? null : subId,
+        branch_id: ["section_officer", "branch_officer", "beat_head", "staff"].includes(role) ? brId : null,
+        beat_id: ["beat_head", "staff"].includes(role) ? btId : null
+      };
+
+      btn.disabled = true;
+      btn.textContent = "User तयार करत आहे...";
+      statusBox.textContent = "कृपया प्रतीक्षा करा...";
+
+      try {
+        const session = getSession();
+        if (session?.access_token) {
+          await sbFetch("/functions/v1/admin-create-user", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          const signUpRes = await fetch(`${getSbUrl()}/auth/v1/signup`, {
+            method: "POST",
+            headers: {
+              "apikey": getSbKey(),
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              email: `${username}@plbc-wrd.com`,
+              password: password,
+              data: {
+                full_name: payload.full_name,
+                username: payload.username,
+                role: payload.role,
+                division_id: payload.division_id || "",
+                subdivision_id: payload.subdivision_id || "",
+                branch_id: payload.branch_id || "",
+                beat_id: payload.beat_id || ""
+              }
+            })
+          });
+          const signUpData = await signUpRes.json();
+          if (!signUpRes.ok) {
+            throw new Error(signUpData.msg || signUpData.error_description || signUpData.message || "Signup Error");
+          }
+        }
+
+        statusBox.innerHTML = `<span class="text-emerald-700 font-bold">यशस्वी! नवीन User ID: <code>${username}</code><br/>आता या User ID ने Login करा.</span>`;
+        showToast(`नवीन User तयार झाला: ${username}`, "success");
+        form.elements["fullName"].value = "";
+        form.elements["password"].value = "Plbc@2026#";
+        await loadPublicOrgData();
+      } catch (err) {
+        statusBox.innerHTML = `<span class="text-rose-600 font-semibold">Error: ${err.message}</span>`;
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create User";
+      }
+    }
+
+    async function enterAuthenticatedApp() {
+      const session = getSession();
+      if (!session) return;
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+
+      document.getElementById("headerUserName").textContent = `${session.full_name} (${session.username})`;
+      document.getElementById("headerUserRole").textContent = session.role.replace("_", " ");
+
+      const role = (session.role || "").trim().toLowerCase();
+      const canMap = ["admin", "superadmin", "sdo", "subdivision_officer"].includes(role);
+      const canBeat = ["admin", "superadmin", "sdo", "subdivision_officer", "section_officer", "branch_officer"].includes(role);
+      const canUsers = ["admin", "superadmin", "sdo", "subdivision_officer"].includes(role);
+
+      const elMap = document.getElementById("navTabMapping");
+      const elBeat = document.getElementById("navTabBeats");
+      const elUsers = document.getElementById("navTabUsers");
+
+      elMap.classList.toggle("hidden", !canMap);
+      elMap.style.display = canMap ? "" : "none";
+
+      elBeat.classList.toggle("hidden", !canBeat);
+      elBeat.style.display = canBeat ? "" : "none";
+
+      elUsers.classList.toggle("hidden", !canUsers);
+      elUsers.style.display = canUsers ? "" : "none";
+
+      const isPureAdmin = ["admin", "superadmin"].includes(role);
+      const resetCard = document.getElementById("adminPasswordResetCard");
+      if (resetCard) {
+        resetCard.classList.toggle("hidden", !isPureAdmin);
+        resetCard.style.display = isPureAdmin ? "" : "none";
+      }
+
+      switchAppTab("dashboard");
+      await refreshAllAppData(false);
+      startAutoRefreshTimer();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && getSession()) {
+        refreshAllAppData(false);
+      }
+    });
+
+    function switchAppTab(tabName) {
+      document.querySelectorAll(".app-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById(`view-${tabName}`)?.classList.remove("hidden");
+      if (tabName === "report") {
+        renderConsolidatedReport();
+      }
+      if (tabName === "operation") {
+        setDefaultOperationDateTime();
+      }
+
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-wrdNavy shadow-sm";
+        } else {
+          btn.className = "nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10";
+        }
+      });
+    }
+
+    let autoRefreshEnabled = true;
+    let autoRefreshTimerId = null;
+
+    function startAutoRefreshTimer() {
+      stopAutoRefreshTimer();
+      if (!autoRefreshEnabled) return;
+      autoRefreshTimerId = setInterval(() => {
+        if (document.hidden || !getSession()) return;
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === "INPUT" || activeTag === "SELECT" || activeTag === "TEXTAREA") return;
+        refreshAllAppData(false);
+      }, 30000);
+    }
+
+    function stopAutoRefreshTimer() {
+      if (autoRefreshTimerId) {
+        clearInterval(autoRefreshTimerId);
+        autoRefreshTimerId = null;
+      }
+    }
+
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      const btn = document.getElementById("btnAutoRefreshToggle");
+      const lbl = document.getElementById("autoRefreshLabel");
+      if (autoRefreshEnabled) {
+        btn.className = "bg-emerald-600/90 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-400/40 transition flex items-center gap-1.5";
+        lbl.textContent = "Auto: ON (30s)";
+        startAutoRefreshTimer();
+        refreshAllAppData(true);
+      } else {
+        btn.className = "bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-500/40 transition flex items-center gap-1.5";
+        lbl.textContent = "Auto: OFF";
+        stopAutoRefreshTimer();
+      }
+    }
+
+    async function refreshAllAppData(isManual = false) {
+      try {
+        await loadPublicOrgData();
+        const session = getSession();
+        const uidFilter = session?.user_id ? `?user_id=eq.${session.user_id}&select=*` : "?select=*";
+
+        const [structures, opStates, mappings, userMaps, events] = await Promise.all([
+          sbFetch("/rest/v1/structures?select=id,name,structure_type,length_km,division_id,design_discharge_cfs,current_status,current_discharge_cfs,tail_reached&order=division_id,id").catch(() => []),
+          sbFetch("/rest/v1/distributary_operation_state?select=*").catch(() => []),
+          sbFetch("/rest/v1/plbc_structure_mapping?select=structure_id,subdivision_id,branch_id,beat_id").catch(() => []),
+          sbFetch(`/rest/v1/user_mappings${uidFilter}`).catch(() => []),
+          sbFetch("/rest/v1/canal_operation_events?select=*&order=event_time.desc&limit=5000").catch(() => [])
+        ]);
+
+        if (session && Array.isArray(userMaps) && userMaps.length > 0) {
+          const u = userMaps[0];
+          saveSession({
+            ...session,
+            division_id: u.division_id || session.division_id || null,
+            subdivision_id: u.subdivision_id || session.subdivision_id || null,
+            branch_id: u.branch_id || session.branch_id || null,
+            beat_id: u.beat_id || session.beat_id || null
+          });
+        }
+
+        const stateMap = new Map((opStates || []).map(st => [st.structure_id, st]));
+        orgData.structures = (structures || []).map(s => {
+          const op = stateMap.get(s.id);
+          if (!op) return s;
+          const liveFlow = Math.max(Number(s.current_discharge_cfs || 0), Number(op.current_discharge_cfs || 0));
+          const isLiveOn = liveFlow > 0 && (
+            (op.status || "").toLowerCase() === "running" ||
+            (op.status || "").toLowerCase() === "on" ||
+            (s.current_status || "").toUpperCase() === "ON" ||
+            liveFlow > 0
+          );
+          return {
+            ...s,
+            current_status: isLiveOn ? "ON" : "OFF",
+            current_discharge_cfs: liveFlow,
+            tail_reached: Boolean(s.tail_reached),
+            op_started_at: op.started_at || op.start_time || op.updated_at || null,
+            op_rotation_days: op.rotation_period_days ?? op.rotation_days ?? null,
+            op_updated_by: op.updated_by || op.started_by || op.recorded_by || null
+          };
+        });
+
+        orgData.structureMappings = mappings || [];
+        orgData.userMappings = userMaps || [];
+        orgData.operationEvents = events || [];
+
+        const opViewHidden = document.getElementById("view-operation")?.classList.contains("hidden");
+        renderDashboardTables();
+        if (!document.getElementById("view-report")?.classList.contains("hidden")) {
+          renderConsolidatedReport();
+        }
+        if (opViewHidden || isManual) {
+          populateOperationStructures();
+          populateMappingScreen();
+          populateBeatMasterScreen();
+        }
+        if (isManual) {
+          const tStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          showToast(`डेटा अद्ययावत झाला (${tStr})`, "success");
+        }
+      } catch (err) {
+        if (isManual) {
+          showToast("डेटा रिफ्रेश करताना त्रुटी: " + err.message, "error");
+        }
+      }
+    }
+
+    function getAccessibleStructures() {
+      const session = getSession();
+      if (!session) return [];
+      const role = (session.role || "").trim().toLowerCase();
+      const isMc01 = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
+
+      if (["admin", "superadmin", "ce", "se"].includes(role)) {
+        return orgData.structures;
+      }
+
+      const liveUserMap = orgData.userMappings.find(u => String(u.user_id) === String(session.user_id)) || {};
+      const mapByStruct = new Map(orgData.structureMappings.map(m => [String(m.structure_id).trim(), m]));
+
+      const effectiveDivId = String(liveUserMap.division_id || session.division_id || "").trim().toLowerCase();
+      const effectiveSubdivId = String(liveUserMap.subdivision_id || session.subdivision_id || "").trim().toLowerCase();
+      const effectiveBranchId = String(liveUserMap.branch_id || session.branch_id || "").trim().toLowerCase();
+      const effectiveBeatId = String(liveUserMap.beat_id || session.beat_id || "").trim().toLowerCase();
+
+      if (["division_officer", "ee1", "ee2"].includes(role)) {
+        if (!effectiveDivId) return orgData.structures.filter(s => isMc01(s));
+        const subToDiv = new Map(orgData.subdivisions.map(sd => [
+          String(sd.id).trim().toLowerCase(),
+          String(sd.division_id || "").trim().toLowerCase()
+        ]));
+
+        return orgData.structures.filter(s => {
+          if (isMc01(s)) return true;
+          const sDiv = String(s.division_id || "").trim().toLowerCase();
+          const m = mapByStruct.get(String(s.id).trim());
+          const mappedSub = m?.subdivision_id ? String(m.subdivision_id).trim().toLowerCase() : "";
+          const mappedDiv = mappedSub ? (subToDiv.get(mappedSub) || "") : "";
+          return sDiv === effectiveDivId || mappedDiv === effectiveDivId;
+        });
+      }
+
+      if (["sdo", "subdivision_officer"].includes(role)) {
+        if (!effectiveSubdivId) return orgData.structures.filter(s => isMc01(s));
+        return orgData.structures.filter(s => {
+          if (isMc01(s)) return true;
+          const m = mapByStruct.get(String(s.id).trim());
+          if (!m || !m.subdivision_id) return false;
+          return String(m.subdivision_id).trim().toLowerCase() === effectiveSubdivId;
+        });
+      }
+
+      if (["section_officer", "branch_officer"].includes(role)) {
+        if (!effectiveBranchId) return orgData.structures.filter(s => isMc01(s));
+        return orgData.structures.filter(s => {
+          if (isMc01(s)) return true;
+          const m = mapByStruct.get(String(s.id).trim());
+          if (!m || !m.branch_id) return false;
+          return String(m.branch_id).trim().toLowerCase() === effectiveBranchId;
+        });
+      }
+
+      if (["beat_head", "staff"].includes(role)) {
+        if (!effectiveBeatId) return orgData.structures.filter(s => isMc01(s));
+        return orgData.structures.filter(s => {
+          if (isMc01(s)) return true;
+          const m = mapByStruct.get(String(s.id).trim());
+          if (!m || !m.beat_id) return false;
+          return String(m.beat_id).trim().toLowerCase() === effectiveBeatId;
+        });
+      }
+
+      return orgData.structures.filter(s => isMc01(s));
+    }
+
+    function applyKpiStatusFilter(filterVal) {
+      const sel = document.getElementById("dashStatusFilter");
+      if (sel) sel.value = filterVal;
+      updateKpiCardHighlight(filterVal);
+      renderDashboardTables();
+    }
+
+    function onDashDropdownFilterChange() {
+      const filterVal = document.getElementById("dashStatusFilter")?.value || "all";
+      updateKpiCardHighlight(filterVal);
+      renderDashboardTables();
+    }
+
+    function updateKpiCardHighlight(filterVal) {
+      const cAll = document.getElementById("kpiCardAll");
+      const cOn = document.getElementById("kpiCardOn");
+      const cTail = document.getElementById("kpiCardTail");
+      if (!cAll || !cOn || !cTail) return;
+
+      cAll.className = "cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 transition hover:shadow-md " +
+        (filterVal === "all" ? "border-wrdNavy ring-2 ring-wrdNavy/15" : "border-slate-200 hover:border-wrdNavy/50");
+      cOn.className = "cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 transition hover:shadow-md " +
+        (filterVal === "on" ? "border-emerald-600 ring-2 ring-emerald-500/20 bg-emerald-50/40" : "border-slate-200 hover:border-emerald-500");
+      cTail.className = "cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 transition hover:shadow-md " +
+        (filterVal === "tail" ? "border-indigo-600 ring-2 ring-indigo-500/20 bg-indigo-50/40" : "border-slate-200 hover:border-indigo-500");
+    }
+
+    function renderDashboardTables() {
+      const structures = getAccessibleStructures();
+      const search = (document.getElementById("dashSearchInput")?.value || "").toLowerCase();
+      const filter = document.getElementById("dashStatusFilter")?.value || "all";
+
+      const isCR = (s) => (s.id || "").toUpperCase().startsWith("CR") ||
+                          (s.structure_type || "").toLowerCase().includes("cross regulator");
+      const isHeadMC = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
+
+      const mc01 = structures.find(s => isHeadMC(s));
+      const mc01Discharge = mc01 ? Number(mc01.current_discharge_cfs || 0) : 0;
+
+      let activeCount = 0;
+      let totalDischarge = 0;
+      let tailCount = 0;
+
+      structures.forEach(s => {
+        if (isCR(s) || isHeadMC(s)) return;
+        const isOn = Number(s.current_discharge_cfs || 0) > 0;
+        if (isOn) activeCount++;
+        totalDischarge += Number(s.current_discharge_cfs || 0);
+        if (s.tail_reached) tailCount++;
+      });
+
+      const mc01Card = document.getElementById("kpiHeadMcDischarge")?.parentElement;
+      if (mc01Card) mc01Card.style.display = "";
+      const mc01IsOn = mc01 && mc01Discharge > 0;
+      document.getElementById("kpiHeadMcDischarge").textContent = mc01Discharge.toFixed(2);
+      document.getElementById("kpiHeadMcStatus").textContent = mc01
+        ? `${mc01IsOn ? "● सुरू (ON)" : "● बंद (OFF)"} • मंजूर: ${mc01.design_discharge_cfs || 2800} Cusecs`
+        : "Main Canal Head (Cusecs)";
+
+      document.getElementById("kpiTotalStructures").textContent = structures.length;
+      document.getElementById("kpiActiveStructures").textContent = activeCount;
+      document.getElementById("kpiTotalDischarge").textContent = totalDischarge.toFixed(2);
+      document.getElementById("kpiTailReached").textContent = tailCount;
+
+      const filtered = structures
+        .filter(s => {
+          const matchesSearch = !search || `${s.id} ${s.name}`.toLowerCase().includes(search);
+          const isOn = Number(s.current_discharge_cfs || 0) > 0;
+          if (filter === "on") return matchesSearch && isOn && !isCR(s);
+          if (filter === "off") return matchesSearch && !isOn;
+          if (filter === "tail") return matchesSearch && Boolean(s.tail_reached) && !isCR(s);
+          return matchesSearch;
+        })
+        .sort((a, b) => {
+          const aHead = isHeadMC(a) ? 1 : 0;
+          const bHead = isHeadMC(b) ? 1 : 0;
+          if (bHead !== aHead) return bHead - aHead;
+
+          const aOn = Number(a.current_discharge_cfs || 0) > 0 ? 1 : 0;
+          const bOn = Number(b.current_discharge_cfs || 0) > 0 ? 1 : 0;
+          if (bOn !== aOn) return bOn - aOn;
+
+          return (a.id || "").localeCompare(b.id || "", undefined, { numeric: true });
+        });
+
+      const metaMap = buildStructureOperationMetaMap();
+      const profMap = new Map(orgData.profiles.map(p => [p.id, p.full_name || p.username]));
+
+      const tbody = document.getElementById("structuresTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">कोणतेही Structure आढळले नाही.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(s => {
+          const isHead = isHeadMC(s);
+          const isOn = Number(s.current_discharge_cfs || 0) > 0;
+          const meta = metaMap.get(s.id) || {
+            rotationHtml: "-",
+            startDateText: "-",
+            waterUsedHtml: "-",
+            updatedByText: "-"
+          };
+          const rowClass = isHead
+            ? "bg-sky-100/90 hover:bg-sky-200/70 border-l-4 border-l-sky-700 transition"
+            : (isOn
+              ? "bg-emerald-50/90 hover:bg-emerald-100/70 border-l-4 border-l-emerald-600 transition"
+              : "bg-rose-50/60 hover:bg-rose-100/50 border-l-4 border-l-rose-400 transition");
+          const headBadge = isHead
+            ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-sky-700 text-white">धरणातून मुख्य विसर्ग</span>`
+            : "";
+          return `
+            <tr class="${rowClass}">
+              <td class="py-3 px-4 font-bold text-slate-900">${s.id} — ${s.name || ""}${headBadge}</td>
+              <td class="py-3 px-4 text-slate-700">${s.structure_type || "-"} ${s.length_km ? `(${s.length_km} km)` : ""}</td>
+              <td class="py-3 px-4 font-bold text-sm ${isHead ? "text-sky-900" : (isOn ? "text-emerald-900" : "text-slate-700")}">${Number(s.current_discharge_cfs || 0).toFixed(2)} Cusecs</td>
+              <td class="py-3 px-4">
+                ${isOn
+                  ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm">सुरू (ON)</span>`
+                  : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white shadow-sm">बंद (OFF)</span>`}
+              </td>
+              <td class="py-3 px-4 text-xs whitespace-nowrap">${meta.rotationHtml}</td>
+              <td class="py-3 px-4 text-xs text-slate-700 whitespace-nowrap">${meta.startDateText}</td>
+              <td class="py-3 px-4 text-xs whitespace-nowrap">${meta.waterUsedHtml}</td>
+              <td class="py-3 px-4 text-xs font-semibold text-wrdNavy">${meta.updatedByText}</td>
+              <td class="py-3 px-4">
+                ${s.tail_reached
+                  ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">होय (Tail)</span>`
+                  : `<span class="text-xs text-slate-500">नाही</span>`}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const evBody = document.getElementById("eventsTableBody");
+      const structMap = new Map(orgData.structures.map(s => [s.id, s.name]));
+      const accessibleIds = new Set(structures.map(s => s.id));
+      const filteredEvList = getFilteredSeasonRotationEvents().filter(ev => accessibleIds.has(ev.structure_id));
+      if (filteredEvList.length === 0) {
+        evBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">निवडलेल्या हंगाम व आवर्तनामध्ये अद्याप संचालन नोंद नाही.</td></tr>`;
+      } else {
+        evBody.innerHTML = filteredEvList.slice(0, 50).map(ev => {
+          const dt = ev.event_time ? new Date(ev.event_time).toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-";
+          const officerName = ev.recorded_by ? (profMap.get(ev.recorded_by) || "अधिकारी") : "-";
+          const rotLabel = (ev.rotation_period_days != null && ev.rotation_period_days !== "") ? ` • ${ev.rotation_period_days} दिवस` : "";
+          const seasonTag = `${ev.season || "रब्बी 2026-27"} (आवर्तन ${ev.rotation_no ?? 1})`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 text-xs text-slate-500 whitespace-nowrap">${dt}<div class="text-[10px] font-semibold text-wrdBlue">${seasonTag}</div></td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">${ev.structure_id} ${structMap.get(ev.structure_id) ? `— ${structMap.get(ev.structure_id)}` : ""}</td>
+              <td class="py-2.5 px-4"><span class="bg-sky-100 text-wrdNavy text-xs font-bold px-2 py-0.5 rounded">${ev.event_type || "-"}</span></td>
+              <td class="py-2.5 px-4 font-bold text-wrdAccent whitespace-nowrap">${Number(ev.discharge_cfs || 0).toFixed(2)} Cusecs<span class="text-slate-500 font-normal text-xs">${rotLabel}</span></td>
+              <td class="py-2.5 px-4 text-xs font-semibold text-wrdNavy">${officerName}</td>
+              <td class="py-2.5 px-4 text-slate-600">${ev.remarks || "-"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function populateOperationStructures() {
+      const sel = document.getElementById("opStructureSelect");
+      const session = getSession();
+      const role = (session?.role || "").trim().toLowerCase();
+      const list = getAccessibleStructures().filter(s => {
+        if ((s.id || "").trim().toUpperCase() !== "MC-01") return true;
+        return ["admin", "superadmin", "ee1", "division_officer"].includes(role);
+      });
+      sel.innerHTML = `<option value="">— Structure निवडा (${list.length} उपलब्ध) —</option>` +
+        list.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
+    }
+
+    function onOpStructureChange() {
+      const id = document.getElementById("opStructureSelect").value;
+      const s = orgData.structures.find(x => x.id === id);
+      const info = document.getElementById("opStructureInfo");
+      if (!s) {
+        info.textContent = "";
+        return;
+      }
+      info.textContent = `मंजूर विसर्ग: ${s.design_discharge_cfs || 0} Cusecs | सध्याची स्थिती: ${s.current_status || "OFF"} (${s.current_discharge_cfs || 0} Cusecs)`;
+      document.getElementById("opDischarge").value = s.current_discharge_cfs || "";
+      document.getElementById("opTailReached").value = s.tail_reached ? "true" : "false";
+    }
+
+    function onOpEventTypeChange() {
+      const evType = document.getElementById("opEventType").value;
+      const structId = document.getElementById("opStructureSelect").value;
+      const s = orgData.structures.find(x => x.id === structId);
+
+      if (evType === "CLOSE") {
+        document.getElementById("opDischarge").value = "0";
+        document.getElementById("opTailReached").value = "false";
+      } else if (evType === "TAIL_REACHED") {
+        if (s && Number(s.current_discharge_cfs || 0) > 0) {
+          document.getElementById("opDischarge").value = Number(s.current_discharge_cfs).toFixed(2);
+        }
+        document.getElementById("opTailReached").value = "true";
+      }
+    }
+
+    async function submitCanalOperation(e) {
+      e.preventDefault();
+      const session = getSession();
+      const structureId = document.getElementById("opStructureSelect").value;
+      const rawEventType = document.getElementById("opEventType").value;
+      const isTailOnly = rawEventType === "TAIL_REACHED";
+
+      const structObj = orgData.structures.find(s => s.id === structureId);
+      const currentLiveFlow = Number(structObj?.current_discharge_cfs || 0);
+      const alreadyRunning = Boolean(structObj && ((structObj.current_status || "").toUpperCase() === "ON" || currentLiveFlow > 0));
+
+      const rawFlowInput = document.getElementById("opDischarge").value;
+      const parsedFlow = rawFlowInput === "" && isTailOnly ? currentLiveFlow : parseFloat(rawFlowInput || "0");
+      const discharge = isNaN(parsedFlow) ? 0 : parsedFlow;
+
+      // स्ट्रक्चर आधीपासून सुरू असेल तर 'OPEN' ऐवजी 'DISCHARGE_CHANGE' वापरा (अतिरिक्त OPEN लॉग टाळण्यासाठी)
+      const normalizedEventType = isTailOnly
+        ? (alreadyRunning ? "DISCHARGE_CHANGE" : "OPEN")
+        : ((rawEventType === "OPEN" && alreadyRunning) ? "DISCHARGE_CHANGE" : rawEventType);
+
+      const desiredRunning = isTailOnly
+        ? (discharge > 0 || alreadyRunning)
+        : (normalizedEventType !== "CLOSE" && discharge > 0);
+
+      const effectiveDischarge = desiredRunning ? discharge : 0;
+      const tailReached = isTailOnly
+        ? true
+        : (!desiredRunning ? false : (document.getElementById("opTailReached").value === "true"));
+
+      const rotationDays = document.getElementById("opRotationDays").value
+        ? parseInt(document.getElementById("opRotationDays").value, 10)
+        : null;
+      const rawRemarks = document.getElementById("opRemarks").value.trim();
+      const remarks = rawRemarks || (isTailOnly ? "Tail Reached नोंद (होय / Yes)" : null);
+      const manualDt = document.getElementById("opEventDateTime")?.value;
+      const eventTimeIso = manualDt ? new Date(manualDt).toISOString() : new Date().toISOString();
+      const statusAfter = desiredRunning ? "ON" : "OFF";
+      const btn = document.getElementById("btnSaveOperation");
+
+      if (!structureId) return;
+      btn.disabled = true;
+      btn.textContent = "नोंद Save होत आहे...";
+
+      try {
+        if (!(isTailOnly && alreadyRunning)) {
+          await sbFetch("/rest/v1/canal_operation_events", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+            body: JSON.stringify({
+              structure_id: structureId,
+              season: document.getElementById("opSeason")?.value || "रब्बी 2026-27",
+              rotation_no: parseInt(document.getElementById("opRotationNo")?.value || "1", 10),
+              event_type: normalizedEventType,
+              status_after_event: statusAfter,
+              discharge_cfs: effectiveDischarge,
+              rotation_period_days: rotationDays,
+              event_time: eventTimeIso,
+              remarks: remarks,
+              recorded_by: session.user_id
+            })
+          });
+        }
+
+        await sbFetch(`/rest/v1/structures?id=eq.${encodeURIComponent(structureId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            current_status: statusAfter,
+            current_discharge_cfs: effectiveDischarge,
+            tail_reached: tailReached
+          })
+        });
+
+        await sbFetch("/rest/v1/distributary_operation_state?on_conflict=structure_id", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({
+            structure_id: structureId,
+            status: desiredRunning ? "running" : "closed",
+            current_discharge_cfs: effectiveDischarge
+          })
+        }).catch(() => {});
+
+        const nowStr = new Date().toLocaleString("en-IN");
+        const selectedSeason = document.getElementById("opSeason")?.value || "रब्बी 2026-27";
+        const selectedRotNo = document.getElementById("opRotationNo")?.value || "1";
+        document.getElementById("receiptBody").innerHTML = `
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">हंगाम व आवर्तन:</span><span class="font-bold text-wrdBlue">${selectedSeason} • आवर्तन क्र. ${selectedRotNo}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">दिनांक व वेळ:</span><span class="font-bold">${nowStr}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">Structure:</span><span class="font-bold text-wrdNavy">${structureId} — ${structObj?.name || ""}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">संचालन प्रकार:</span><span class="font-bold">${isTailOnly ? "TAIL_REACHED" : normalizedEventType} (${statusAfter})</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">नोंदवलेला विसर्ग:</span><span class="font-bold text-wrdAccent text-base">${effectiveDischarge.toFixed(2)} Cusecs</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">Tail Reached:</span><span class="font-bold">${tailReached ? "होय (YES)" : "नाही (NO)"}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">शेरा:</span><span class="font-medium">${rawRemarks || "-"}</span></div>
+          <div class="flex justify-between py-1"><span class="text-slate-500">नोंद करणारे अधिकारी:</span><span class="font-bold">${session.full_name}</span></div>
+        `;
+        document.getElementById("receiptActions").classList.remove("hidden");
+
+        showToast("विसर्ग नोंद यशस्वीरीत्या सेव्ह झाली व डिजिटल पावती तयार झाली!", "success");
+        await refreshAllAppData();
+      } catch (err) {
+        showToast("Save Error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Operation नोंद Save करा व पावती तयार करा";
+      }
+    }
+
+    function populateMappingScreen() {
+      const structSel = document.getElementById("mapStructureSelect");
+      const subSel = document.getElementById("mapSubdivSelect");
+      const session = getSession();
+      const liveUserMap = orgData.userMappings.find(u => u.user_id === session?.user_id) || {};
+      const effectiveSubdivId = liveUserMap.subdivision_id || session?.subdivision_id || null;
+
+      structSel.innerHTML = `<option value="">— Structure निवडा (एकूण ${orgData.structures.length}) —</option>` +
+        orgData.structures.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
+
+      const subdivs = (effectiveSubdivId && ["sdo", "subdivision_officer"].includes(session?.role))
+        ? orgData.subdivisions.filter(sd => sd.id === effectiveSubdivId)
+        : orgData.subdivisions;
+
+      subSel.innerHTML = `<option value="">— Subdivision निवडा —</option>` +
+        subdivs.map(sd => `<option value="${sd.id}">${sd.name}</option>`).join("");
+
+      if (subdivs.length === 1) {
+        subSel.value = subdivs[0].id;
+        onMapSubdivChange();
+      }
+
+      const mappedCount = orgData.structureMappings.length;
+      const totalCount = orgData.structures.length;
+      document.getElementById("mappingStatusBox").textContent =
+        `${totalCount} Structures लोड. ${mappedCount} mapped / ${Math.max(0, totalCount - mappedCount)} unmapped.`;
+    }
+
+    function onMapStructureSelect() {
+      const structId = document.getElementById("mapStructureSelect").value;
+      const existing = orgData.structureMappings.find(m => m.structure_id === structId);
+      if (existing) {
+        if (existing.subdivision_id) {
+          document.getElementById("mapSubdivSelect").value = existing.subdivision_id;
+          onMapSubdivChange();
+        }
+        if (existing.branch_id) {
+          document.getElementById("mapBranchSelect").value = existing.branch_id;
+          onMapBranchChange();
+        }
+        if (existing.beat_id) {
+          document.getElementById("mapBeatSelect").value = existing.beat_id;
+        }
+      }
+    }
+
+    function onMapSubdivChange() {
+      const subId = document.getElementById("mapSubdivSelect").value;
+      const brSel = document.getElementById("mapBranchSelect");
+      const filtered = subId ? orgData.branches.filter(b => b.subdivision_id === subId) : [];
+      brSel.innerHTML = `<option value="">— Branch / Section Officer निवडा —</option>` +
+        filtered.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+      onMapBranchChange();
+    }
+
+    function onMapBranchChange() {
+      const brId = document.getElementById("mapBranchSelect").value;
+      const btSel = document.getElementById("mapBeatSelect");
+      const filtered = brId ? orgData.beats.filter(bt => bt.branch_id === brId) : [];
+      btSel.innerHTML = `<option value="">— बीट (ऐच्छिक) —</option>` +
+        filtered.map(bt => `<option value="${bt.id}">${bt.name}</option>`).join("");
+    }
+
+    async function saveStructureMapping(e) {
+      e.preventDefault();
+      const structureId = document.getElementById("mapStructureSelect").value;
+      const subdivId = document.getElementById("mapSubdivSelect").value || null;
+      const branchId = document.getElementById("mapBranchSelect").value || null;
+      const beatId = document.getElementById("mapBeatSelect").value || null;
+      const statusBox = document.getElementById("mappingStatusBox");
+      const btn = document.getElementById("btnSaveMapping");
+
+      if (!structureId || !subdivId) return;
+      btn.disabled = true;
+      btn.textContent = "Mapping सेव्ह होत आहे...";
+
+      try {
+        await sbFetch("/rest/v1/plbc_structure_mapping?on_conflict=structure_id", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({
+            structure_id: structureId,
+            subdivision_id: subdivId,
+            branch_id: branchId,
+            beat_id: beatId
+          })
+        });
+
+        statusBox.innerHTML = `<span class="text-emerald-700 font-bold">Structure ${structureId} चे Section Officer Mapping यशस्वीरीत्या सेव्ह झाले.</span>`;
+        showToast(`Structure ${structureId} मॅपिंग सेव्ह झाले!`, "success");
+        await refreshAllAppData();
+      } catch (err) {
+        statusBox.innerHTML = `<span class="text-rose-600 font-semibold">Save error: ${err.message}</span>`;
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Structure Mapping";
+      }
+    }
+
+    function populateBeatMasterScreen() {
+      const brSel = document.getElementById("beatBranchSelect");
+      brSel.innerHTML = `<option value="">— Branch निवडा —</option>` +
+        orgData.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+
+      document.getElementById("beatTotalCount").textContent = orgData.beats.length;
+      const brMap = new Map(orgData.branches.map(b => [b.id, b.name]));
+      document.getElementById("beatsListPreview").innerHTML = orgData.beats.map(bt => `
+        <div class="p-2.5 flex justify-between items-center">
+          <span class="font-semibold text-slate-800">${bt.name} ${bt.code ? `(${bt.code})` : ""}</span>
+          <span class="text-slate-500 text-[11px]">${brMap.get(bt.branch_id) || ""}</span>
+        </div>
+      `).join("") || `<div class="p-4 text-center text-slate-400">कोणतेही Beat उपलब्ध नाही.</div>`;
+    }
+
+    async function createNewBeat(e) {
+      e.preventDefault();
+      const branchId = document.getElementById("beatBranchSelect").value;
+      const name = document.getElementById("beatNameInput").value.trim();
+      const code = document.getElementById("beatCodeInput").value.trim() || null;
+      const btn = document.getElementById("btnSaveBeat");
+
+      if (!branchId || !name) return;
+      btn.disabled = true;
+      btn.textContent = "Beat Save होत आहे...";
+
+      try {
+        await sbFetch("/rest/v1/beats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+          body: JSON.stringify({ branch_id: branchId, name, code })
+        });
+        document.getElementById("beatNameInput").value = "";
+        document.getElementById("beatCodeInput").value = "";
+        showToast("नवीन Beat यशस्वीरीत्या जोडला गेला!", "success");
+        await refreshAllAppData();
+      } catch (err) {
+        showToast("Beat Error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "नवीन Beat Save करा";
+      }
+    }
+
+    function setDefaultOperationDateTime() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      const dtInput = document.getElementById("opEventDateTime");
+      if (dtInput && !dtInput.value) {
+        dtInput.value = now.toISOString().slice(0, 16);
+      }
+    }
+
+    function printConsolidatedReport() {
+      document.body.classList.add("print-report");
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-report"), 500);
+    }
+
+    function getFilteredSeasonRotationEvents() {
+      const selSeason = document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
+      const selRot = document.getElementById("globalRotationFilter")?.value || "1";
+      return orgData.operationEvents.filter(ev => {
+        const evSeason = (ev.season || "रब्बी 2026-27").trim();
+        const evRot = String(ev.rotation_no ?? 1);
+        const matchSeason = selSeason === "ALL" || evSeason === selSeason;
+        const matchRot = selRot === "ALL" || evRot === selRot;
+        return matchSeason && matchRot;
+      });
+    }
+
+    function onGlobalSeasonRotationChange() {
+      const selSeason = document.getElementById("globalSeasonFilter")?.value;
+      const selRot = document.getElementById("globalRotationFilter")?.value;
+      if (selSeason && document.getElementById("reportSeasonFilter")) {
+        document.getElementById("reportSeasonFilter").value = selSeason;
+      }
+      if (selRot && document.getElementById("reportRotationFilter")) {
+        document.getElementById("reportRotationFilter").value = selRot;
+      }
+      if (selSeason && selSeason !== "ALL" && document.getElementById("opSeason")) {
+        document.getElementById("opSeason").value = selSeason;
+      }
+      if (selRot && selRot !== "ALL" && document.getElementById("opRotationNo")) {
+        document.getElementById("opRotationNo").value = selRot;
+      }
+      renderDashboardTables();
+      renderConsolidatedReport();
+    }
+
+    function onReportSeasonRotationChange() {
+      const selSeason = document.getElementById("reportSeasonFilter")?.value;
+      const selRot = document.getElementById("reportRotationFilter")?.value;
+      if (selSeason && document.getElementById("globalSeasonFilter")) {
+        document.getElementById("globalSeasonFilter").value = selSeason;
+      }
+      if (selRot && document.getElementById("globalRotationFilter")) {
+        document.getElementById("globalRotationFilter").value = selRot;
+      }
+      if (selSeason && selSeason !== "ALL" && document.getElementById("opSeason")) {
+        document.getElementById("opSeason").value = selSeason;
+      }
+      if (selRot && selRot !== "ALL" && document.getElementById("opRotationNo")) {
+        document.getElementById("opRotationNo").value = selRot;
+      }
+      renderDashboardTables();
+      renderConsolidatedReport();
+    }
+
+    function syncOpSeasonToGlobal() {
+      const s = document.getElementById("opSeason")?.value;
+      const r = document.getElementById("opRotationNo")?.value;
+      if (s && document.getElementById("globalSeasonFilter")) document.getElementById("globalSeasonFilter").value = s;
+      if (r && document.getElementById("globalRotationFilter")) document.getElementById("globalRotationFilter").value = r;
+      if (s && document.getElementById("reportSeasonFilter")) document.getElementById("reportSeasonFilter").value = s;
+      if (r && document.getElementById("reportRotationFilter")) document.getElementById("reportRotationFilter").value = r;
+    }
+
+    function buildStructureOperationMetaMap() {
+      const profMap = new Map(orgData.profiles.map(p => [p.id, p.full_name || p.username]));
+      const eventsByStruct = new Map();
+
+      const sortedEvents = getFilteredSeasonRotationEvents().slice().sort((a, b) => {
+        const ta = a.event_time ? new Date(a.event_time).getTime() : 0;
+        const tb = b.event_time ? new Date(b.event_time).getTime() : 0;
+        return ta - tb;
+      });
+
+      sortedEvents.forEach(ev => {
+        if (!eventsByStruct.has(ev.structure_id)) eventsByStruct.set(ev.structure_id, []);
+        eventsByStruct.get(ev.structure_id).push(ev);
+      });
+
+      const formatDt = (raw) => {
+        if (!raw) return "-";
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return String(raw);
+        return d.toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      };
+
+      const nowMs = Date.now();
+      const CUSEC_SEC_TO_MCM = 0.0283168466 / 1000000;
+      const MCM_TO_TMC = 1 / 28.3168466;
+
+      const result = new Map();
+      orgData.structures.forEach(s => {
+        const isOn = Number(s.current_discharge_cfs || 0) > 0;
+        const evList = eventsByStruct.get(s.id) || [];
+        const lastEv = evList.length > 0 ? evList[evList.length - 1] : null;
+
+        const firstOpenEv = evList.find(e => {
+          const t = (e.event_type || "").toUpperCase();
+          const st = (e.status_after_event || "").toUpperCase();
+          return t === "OPEN" || t === "START" || st === "ON" || st === "RUNNING";
+        }) || evList[0] || lastEv;
+
+        // नवीनतम नोंदीतील पाळी दिवस (created_at / event_time नुसार सर्वात अलीकडील) प्राधान्याने घ्या
+        const latestRotEv = evList
+          .filter(e => e.rotation_period_days != null && e.rotation_period_days !== "" && Number(e.rotation_period_days) > 0)
+          .sort((a, b) => new Date(b.created_at || b.event_time || 0).getTime() - new Date(a.created_at || a.event_time || 0).getTime())[0];
+        let rotDays = latestRotEv ? Number(latestRotEv.rotation_period_days) : (s.op_rotation_days ? Number(s.op_rotation_days) : null);
+
+        const startRaw = firstOpenEv?.event_time || s.op_started_at || null;
+        const startMs = startRaw ? new Date(startRaw).getTime() : NaN;
+        const startDateText = formatDt(startRaw);
+
+        let totalMcm = 0;
+        let totalActiveSec = 0;
+        const stepLogs = [];
+
+        for (let i = 0; i < evList.length; i++) {
+          const cur = evList[i];
+          const evType = (cur.event_type || "").toUpperCase();
+          const stAfter = (cur.status_after_event || "").toUpperCase();
+          const isClosedSeg = evType === "CLOSE" || evType === "STOP" || stAfter === "OFF" || stAfter === "CLOSED";
+          const q = isClosedSeg ? 0 : Number(cur.discharge_cfs || 0);
+          const stepOfficer = cur.recorded_by ? (profMap.get(cur.recorded_by) || "अधिकारी") : "अधिकारी";
+
+          const t1 = cur.event_time ? new Date(cur.event_time).getTime() : NaN;
+          if (isNaN(t1)) continue;
+
+          const nextEv = evList[i + 1];
+          const t2 = nextEv && nextEv.event_time
+            ? new Date(nextEv.event_time).getTime()
+            : (isOn ? nowMs : t1);
+
+          const dtSec = Math.max(0, (t2 - t1) / 1000);
+          const sysTimeTag = cur.created_at ? ` | नोंद वेळ: ${formatDt(cur.created_at)}` : "";
+          if (q > 0) {
+            totalActiveSec += dtSec;
+            const segMcm = q * dtSec * CUSEC_SEC_TO_MCM;
+            totalMcm += segMcm;
+            const hrs = (dtSec / 3600).toFixed(1);
+            stepLogs.push(`${formatDt(cur.event_time)} → ${q.toFixed(1)} Cusecs (${hrs} तास = ${segMcm.toFixed(4)} MCM) — [${stepOfficer}${sysTimeTag}]`);
+          } else if (isClosedSeg) {
+            const hrs = (dtSec / 3600).toFixed(1);
+            stepLogs.push(`${formatDt(cur.event_time)} → बंद (CLOSE • ${hrs} तास बंद) — [${stepOfficer}${sysTimeTag}]`);
+          }
+        }
+
+        if (evList.length === 0 && isOn && Number(s.current_discharge_cfs || 0) > 0 && !isNaN(startMs)) {
+          const dtSec = Math.max(0, (nowMs - startMs) / 1000);
+          totalActiveSec = dtSec;
+          totalMcm = Number(s.current_discharge_cfs) * dtSec * CUSEC_SEC_TO_MCM;
+          stepLogs.push(`${formatDt(startRaw)} → ${Number(s.current_discharge_cfs).toFixed(1)} Cusecs`);
+        }
+
+        let rotationHtml = "-";
+        let remainingDaysText = "-";
+        if (rotDays && rotDays > 0) {
+          const activeDays = totalActiveSec / (60 * 60 * 24);
+          const remDays = Math.max(0, rotDays - activeDays);
+          const remColor = remDays <= 1 ? "text-rose-700 font-bold" : "text-emerald-800 font-bold";
+          if (isOn) {
+            remainingDaysText = `${remDays.toFixed(1)} दिवस शिल्लक`;
+            rotationHtml = `<div class="font-bold text-slate-800">एकूण: ${rotDays} दिवस</div><div class="text-[11px] ${remColor}">शिल्लक: ${remDays.toFixed(1)} दिवस (वापर: ${activeDays.toFixed(1)} दि.)</div>`;
+          } else {
+            remainingDaysText = evList.length > 0 ? `${remDays.toFixed(1)} दिवस शिल्लक (बंद)` : "बंद";
+            rotationHtml = `<div class="font-bold text-slate-800">एकूण: ${rotDays} दिवस</div><div class="text-[11px] text-slate-600">${evList.length > 0 ? `शिल्लक: ${remDays.toFixed(1)} दिवस (सध्या बंद)` : "संचालन बंद"}</div>`;
+          }
+        }
+
+        const totalTmc = totalMcm * MCM_TO_TMC;
+        const hasVolume = totalMcm > 0 || evList.length > 0;
+        const waterUsedHtml = hasVolume
+          ? `<div class="font-bold text-wrdNavy">${totalMcm.toFixed(4)} MCM</div><div class="text-[11px] text-slate-600">(${totalTmc.toFixed(4)} TMC • ${stepLogs.length} टप्पे)</div>`
+          : "-";
+
+        const getEvUser = (e) => e?.recorded_by || e?.updated_by || e?.created_by || e?.user_id || null;
+        const allStructEvents = orgData.operationEvents
+          .filter(e => e.structure_id === s.id && getEvUser(e))
+          .sort((a, b) => {
+            const sysA = new Date(a.created_at || a.event_time || 0).getTime();
+            const sysB = new Date(b.created_at || b.event_time || 0).getTime();
+            return sysB - sysA;
+          });
+
+        const latestRecordedBy = getEvUser(allStructEvents[0]);
+        const officerId = latestRecordedBy || s.op_updated_by || null;
+        const updatedByText = officerId ? (profMap.get(officerId) || "अधिकारी") : "-";
+
+        result.set(s.id, {
+          rotationHtml,
+          remainingDaysText,
+          rotDays,
+          startDateText,
+          totalMcm,
+          totalTmc,
+          waterUsedHtml,
+          stepLogs,
+          updatedByText
+        });
+      });
+      return result;
+    }
+
+    let allReportLogsExpanded = false;
+
+    function toggleSingleReportLog(rowId, btn) {
+      const box = document.getElementById(rowId);
+      if (!box) return;
+      const isHidden = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !isHidden);
+      if (btn) {
+        const countMatch = btn.textContent.match(/\((\d+)\)/);
+        const cnt = countMatch ? countMatch[1] : "";
+        btn.innerHTML = isHidden
+          ? `<span>🔼 Hide Log (${cnt})</span>`
+          : `<span>📋 View Log (${cnt})</span>`;
+      }
+    }
+
+    function toggleAllReportLogs() {
+      allReportLogsExpanded = !allReportLogsExpanded;
+      const boxes = document.querySelectorAll(".report-log-details");
+      boxes.forEach(box => {
+        box.classList.toggle("hidden", !allReportLogsExpanded);
+        const btn = box.previousElementSibling;
+        if (btn && btn.tagName === "BUTTON") {
+          const countMatch = btn.textContent.match(/\((\d+)\)/);
+          const cnt = countMatch ? countMatch[1] : "";
+          btn.innerHTML = allReportLogsExpanded
+            ? `<span>🔼 Hide Log (${cnt})</span>`
+            : `<span>📋 View Log (${cnt})</span>`;
+        }
+      });
+      const masterBtn = document.getElementById("btnToggleAllLogs");
+      if (masterBtn) {
+        masterBtn.textContent = allReportLogsExpanded ? "🙈 सर्व Logs लपवा" : "👁️ सर्व Logs उघडा";
+      }
+    }
+
+    function renderConsolidatedReport() {
+      const tbody = document.getElementById("consolidatedReportTableBody");
+      if (!tbody) return;
+
+      const isCR = (s) => (s.id || "").toUpperCase().startsWith("CR") ||
+                          (s.structure_type || "").toLowerCase().includes("cross regulator");
+      const isHeadMC = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
+
+      const list = getAccessibleStructures().slice().sort((a, b) => {
+        const aHead = isHeadMC(a) ? 1 : 0;
+        const bHead = isHeadMC(b) ? 1 : 0;
+        if (bHead !== aHead) return bHead - aHead;
+        const aOn = Number(a.current_discharge_cfs || 0) > 0 ? 1 : 0;
+        const bOn = Number(b.current_discharge_cfs || 0) > 0 ? 1 : 0;
+        if (bOn !== aOn) return bOn - aOn;
+        return (a.id || "").localeCompare(b.id || "", undefined, { numeric: true });
+      });
+      const metaMap = buildStructureOperationMetaMap();
+
+      const nowStr = new Date().toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      const metaEl = document.getElementById("reportGeneratedMeta");
+      const sVal = document.getElementById("reportSeasonFilter")?.value || document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
+      const rVal = document.getElementById("reportRotationFilter")?.value || document.getElementById("globalRotationFilter")?.value || "1";
+      const sLbl = sVal === "ALL" ? "सर्व हंगाम" : sVal;
+      const rLbl = rVal === "ALL" ? "सर्व आवर्तने" : `आवर्तन क्र. ${rVal}`;
+      if (metaEl) metaEl.textContent = `हंगाम: ${sLbl} • ${rLbl} • अहवाल वेळ: ${nowStr}`;
+
+      let onCount = 0;
+      let distFlowTotal = 0;
+      let distMcmTotal = 0;
+      let mc01Mcm = 0;
+
+      list.forEach(st => {
+        const isOn = Number(st.current_discharge_cfs || 0) > 0;
+        const m = metaMap.get(st.id);
+        if (isHeadMC(st)) {
+          mc01Mcm = m?.totalMcm || 0;
+        } else if (!isCR(st)) {
+          if (isOn) onCount++;
+          distFlowTotal += Number(st.current_discharge_cfs || 0);
+          distMcmTotal += (m?.totalMcm || 0);
+        }
+      });
+
+      const bannerEl = document.getElementById("reportSummaryBanner");
+      if (bannerEl) {
+        bannerEl.innerHTML = `
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-slate-500 block">सुरू वितरिका (ON)</span><strong class="text-emerald-700 text-sm">${onCount}</strong></div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-slate-500 block">वितरिका एकूण चालू विसर्ग</span><strong class="text-wrdAccent text-sm">${distFlowTotal.toFixed(2)} Cusecs</strong></div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-slate-500 block">धरणातून एकूण विसर्ग वापर (MC-01)</span><strong class="text-sky-800 text-sm">${mc01Mcm.toFixed(4)} MCM</strong></div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-slate-500 block">वितरिका एकूण पाणी वापर</span><strong class="text-wrdNavy text-sm">${distMcmTotal.toFixed(4)} MCM</strong></div>
+        `;
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">माहिती उपलब्ध नाही.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((st, idx) => {
+        const isOn = Number(st.current_discharge_cfs || 0) > 0;
+        const meta = metaMap.get(st.id) || { rotationHtml: "-", startDateText: "-", waterUsedHtml: "-", stepLogs: [], updatedByText: "-" };
+        const safeRowId = `rep_logs_${idx}`;
+        const logsHtml = meta.stepLogs.length > 0
+          ? `<button type="button" onclick="toggleSingleReportLog('${safeRowId}', this)"
+               class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-wrdNavy border border-sky-300 transition">
+               <span>📋 View Log (${meta.stepLogs.length})</span>
+             </button>
+             <div id="${safeRowId}" class="report-log-details hidden mt-1.5 space-y-1 bg-slate-50 p-2 rounded-lg border border-slate-200 max-h-48 overflow-y-auto">
+               ${meta.stepLogs.map(l => `<div class="text-[11px] text-slate-700 leading-snug">• ${l}</div>`).join("")}
+             </div>`
+          : `<span class="text-xs text-slate-400">—</span>`;
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="py-3 px-3 text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-3 font-bold text-slate-800">${st.id} — ${st.name || ""}</td>
+            <td class="py-3 px-3">
+              ${isOn ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">सुरू (ON)</span>' : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">बंद (OFF)</span>'}
+            </td>
+            <td class="py-3 px-3 font-bold text-wrdAccent whitespace-nowrap">${Number(st.current_discharge_cfs || 0).toFixed(2)} Cusecs</td>
+            <td class="py-3 px-3 text-xs whitespace-nowrap">${meta.rotationHtml}</td>
+            <td class="py-3 px-3 text-xs text-slate-700 whitespace-nowrap">${meta.startDateText}</td>
+            <td class="py-3 px-3 text-xs whitespace-nowrap">${meta.waterUsedHtml}</td>
+            <td class="py-3 px-3 max-w-xs">${logsHtml}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-wrdNavy">${meta.updatedByText}</td>
+            <td class="py-3 px-3">${st.tail_reached ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">होय</span>' : '<span class="text-xs text-slate-500">नाही</span>'}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById("newUserPassword").value = "";
+      document.getElementById("confirmUserPassword").value = "";
+      const box = document.getElementById("changePasswordStatusBox");
+      box.classList.add("hidden");
+      box.textContent = "";
+      document.getElementById("changePasswordModal").classList.remove("hidden");
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById("changePasswordModal").classList.add("hidden");
+    }
+
+    async function submitChangePassword(e) {
+      e.preventDefault();
+      const p1 = document.getElementById("newUserPassword").value;
+      const p2 = document.getElementById("confirmUserPassword").value;
+      const box = document.getElementById("changePasswordStatusBox");
+      const btn = document.getElementById("btnSubmitNewPass");
+
+      if (p1.length < 8) {
+        box.className = "text-xs rounded-xl p-2.5 bg-rose-50 text-rose-700 border border-rose-200 font-semibold";
+        box.textContent = "पासवर्ड किमान ८ अक्षरी असावा.";
+        return;
+      }
+      if (p1 !== p2) {
+        box.className = "text-xs rounded-xl p-2.5 bg-rose-50 text-rose-700 border border-rose-200 font-semibold";
+        box.textContent = "दोन्ही पासवर्ड सारखे नाहीत!";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "अपडेट होत आहे...";
+      try {
+        await sbFetch("/auth/v1/user", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: p1 })
+        });
+        showToast("तुमचा नवीन पासवर्ड यशस्वीरीत्या सेव्ह झाला आहे!", "success");
+        closeChangePasswordModal();
+      } catch (err) {
+        box.className = "text-xs rounded-xl p-2.5 bg-rose-50 text-rose-700 border border-rose-200 font-semibold";
+        box.textContent = "Error: " + err.message;
+        showToast("Error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "पासवर्ड अपडेट करा";
+      }
+    }
+
+    async function handleAdminResetUserPassword(e) {
+      e.preventDefault();
+      const session = getSession();
+      const role = (session?.role || "").trim().toLowerCase();
+      if (!["admin", "superadmin"].includes(role)) {
+        showToast("फक्त Admin लाच पासवर्ड रीसेट करण्याचे अधिकार आहेत!", "error");
+        return;
+      }
+
+      const targetUserId = document.getElementById("adminResetTargetUserSelect").value;
+      const statusBox = document.getElementById("adminResetPassStatusBox");
+      const btn = document.getElementById("btnAdminResetPassSubmit");
+      if (!targetUserId) return;
+
+      const targetProf = orgData.profiles.find(p => p.id === targetUserId);
+      const userLabel = targetProf ? `${targetProf.full_name || targetProf.username} (${targetProf.username})` : targetUserId;
+
+      btn.disabled = true;
+      btn.textContent = "पासवर्ड रीसेट होत आहे...";
+      statusBox.textContent = "Supabase वर पासवर्ड रीसेट होत आहे, कृपया प्रतीक्षा करा...";
+
+      try {
+        await sbFetch("/functions/v1/admin-reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            target_user_id: targetUserId,
+            new_password: "Plbc@2026#"
+          })
+        });
+        statusBox.innerHTML = `<span class="text-emerald-700 font-bold">यशस्वी! <code>${userLabel}</code> यांचा पासवर्ड रीसेट होऊन <code class="bg-emerald-100 px-1.5 py-0.5 rounded">Plbc@2026#</code> सेट झाला आहे.</span>`;
+        showToast(`पासवर्ड Plbc@2026# वर रीसेट झाला!`, "success");
+      } catch (err) {
+        statusBox.innerHTML = `<span class="text-rose-600 font-semibold">Reset Error: ${err.message}</span>`;
+        showToast("Reset Error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 Password रीसेट करून Plbc@2026# करा";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      setDefaultOperationDateTime();
+      document.getElementById("cfgUrl").value = getSbUrl();
+      document.getElementById("cfgKey").value = getSbKey();
+      mountUserCreateForms();
+
+      const session = getSession();
+      if (session && session.access_token) {
+        await enterAuthenticatedApp();
+      } else {
+        await loadPublicOrgData();
+      }
+    });
+  </script>
+</body>
+</html>
