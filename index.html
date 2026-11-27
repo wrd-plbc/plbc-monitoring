@@ -2215,7 +2215,16 @@
 
         const startRaw = firstOpenEv?.event_time || s.op_started_at || null;
         const startMs = startRaw ? new Date(startRaw).getTime() : NaN;
-        const startDateText = formatDt(startRaw);
+
+        const lastCloseEv = evList.slice().reverse().find(e => {
+          const t = (e.event_type || "").toUpperCase();
+          const st = (e.status_after_event || "").toUpperCase();
+          return t === "CLOSE" || t === "STOP" || st === "OFF" || st === "CLOSED";
+        });
+        const closeRaw = lastCloseEv?.event_time || null;
+        const startDateText = (startRaw || closeRaw)
+          ? `सुरू: ${formatDt(startRaw)}${closeRaw ? `<div class="text-[11px] font-semibold text-rose-700">बंद: ${formatDt(closeRaw)}</div>` : ""}`
+          : "-";
 
         let totalMcm = 0;
         let totalActiveSec = 0;
@@ -2248,11 +2257,22 @@
             const segMcm = q * dtSec * CUSEC_SEC_TO_MCM;
             totalMcm += segMcm;
             const hrs = (dtSec / 3600).toFixed(1);
-            stepLogs.push(`${formatDt(cur.event_time)} → ${q.toFixed(1)} Cusecs (${hrs} तास = ${segMcm.toFixed(4)} MCM) — [${stepOfficer}${sysTimeTag}]${voidBtnHtml}`);
+            const endNote = nextEv && nextEv.event_time ? ` ते ${formatDt(nextEv.event_time)}` : (isOn ? " ते चालू" : "");
+            stepLogs.push(`${formatDt(cur.event_time)}${endNote} → ${q.toFixed(1)} Cusecs (${hrs} तास = ${segMcm.toFixed(4)} MCM) — [${stepOfficer}${sysTimeTag}]${voidBtnHtml}`);
           } else if (isClosedSeg) {
             const hrs = (dtSec / 3600).toFixed(1);
-            stepLogs.push(`${formatDt(cur.event_time)} → बंद (CLOSE • ${hrs} तास बंद) — [${stepOfficer}${sysTimeTag}]${voidBtnHtml}`);
+            stepLogs.push(`🔴 <strong>बंद केल्याची नोंद:</strong> ${formatDt(cur.event_time)} → बंद (CLOSE • ${hrs} तास बंद) — [${stepOfficer}${sysTimeTag}]${voidBtnHtml}`);
           }
+        }
+
+        // आवर्तनात वितरिका सुरू झालेली असल्यास बंद केल्याची नोंद स्पष्ट दिसण्यासाठी सारांश नोंद लॉगमध्ये दाखवा
+        const hasAnyOpenSeg = evList.some(e => {
+          const t = (e.event_type || "").toUpperCase();
+          const st = (e.status_after_event || "").toUpperCase();
+          return t === "OPEN" || t === "START" || st === "ON" || st === "RUNNING" || Number(e.discharge_cfs || 0) > 0;
+        });
+        if (hasAnyOpenSeg && !lastCloseEv) {
+          stepLogs.push(`🟢 <strong>बंद नोंद स्थिती:</strong> ${isOn ? "वितरिका अद्याप सुरू आहे (बंद नोंद प्रलंबित)" : "बंद केल्याची नोंद अद्याप झालेली नाही"}`);
         }
 
         if (evList.length === 0 && isOn && Number(s.current_discharge_cfs || 0) > 0 && !isNaN(startMs)) {
