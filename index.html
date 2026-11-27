@@ -276,23 +276,6 @@
           </div>
         </div>
 
-                <!-- ⚠️ आजची प्रलंबित नोंद रिमाइंडर (Pending Today's Entry Reminder for ON Structures) -->
-        <div id="pendingTodayReminderBox" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">⚠️</span>
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-amber-950">आजची प्रलंबित विसर्ग नोंद रिमाइंडर (<span id="pendingTodayCount">0</span> सुरू वितरिका)</h3>
-                <p class="text-[11px] text-amber-800">सध्या सुरू (ON) असलेल्या खालील वितरिकांची आजच्या तारखेची अद्ययावत नोंद झालेली नाही:</p>
-              </div>
-            </div>
-            <button type="button" onclick="switchAppTab('operation')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition">
-              + त्वरित नोंद करा
-            </button>
-          </div>
-          <div id="pendingTodayChips" class="flex flex-wrap gap-1.5 pt-1"></div>
-        </div>
-
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           <div class="bg-gradient-to-br from-sky-50 to-blue-100/70 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-sky-600 transition hover:shadow-md">
             <p class="text-xs font-bold text-sky-900">धरणातून सोडलेला विसर्ग (MC-01)</p>
@@ -1694,7 +1677,6 @@
       document.getElementById("kpiActiveStructures").textContent = activeCount;
       document.getElementById("kpiTotalDischarge").textContent = totalDischarge.toFixed(2);
       document.getElementById("kpiTailReached").textContent = tailCount;
-      renderPendingTodayReminder(structures, isCR, isHeadMC);
       renderOfficerHierarchySummary(structures, isCR, isHeadMC);
 
       const filtered = structures
@@ -2564,40 +2546,6 @@
       const d = new Date(raw);
       if (isNaN(d.getTime())) return String(raw);
       return d.toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    }
-
-    function renderPendingTodayReminder(structures, isCR, isHeadMC) {
-      const box = document.getElementById("pendingTodayReminderBox");
-      const countEl = document.getElementById("pendingTodayCount");
-      const chipsEl = document.getElementById("pendingTodayChips");
-      if (!box || !countEl || !chipsEl) return;
-
-      const todayKey = new Date().toLocaleDateString("en-CA");
-      const validEvs = getFilteredSeasonRotationEvents(false);
-      const updatedTodaySet = new Set();
-      validEvs.forEach(ev => {
-        const refTime = ev.event_time || ev.created_at;
-        if (!refTime) return;
-        const dKey = new Date(refTime).toLocaleDateString("en-CA");
-        if (dKey === todayKey) updatedTodaySet.add(String(ev.structure_id).trim());
-      });
-
-      const pendingOnList = structures.filter(s => {
-        if (isCR(s) || isHeadMC(s)) return false;
-        const isOn = Number(s.current_discharge_cfs || 0) > 0;
-        return isOn && !updatedTodaySet.has(String(s.id).trim());
-      });
-
-      if (pendingOnList.length === 0) {
-        box.classList.add("hidden");
-        return;
-      }
-
-      box.classList.remove("hidden");
-      countEl.textContent = pendingOnList.length;
-      chipsEl.innerHTML = pendingOnList.map(s =>
-        `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-amber-950 border border-amber-300 shadow-2xs">${s.id} — ${s.name || ""} (${Number(s.current_discharge_cfs || 0).toFixed(1)} Cusecs)</span>`
-      ).join("");
     }
 
     function renderOfficerHierarchySummary(structures, isCR, isHeadMC) {
