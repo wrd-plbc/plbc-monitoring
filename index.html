@@ -273,7 +273,52 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- ⚠️ आजची प्रलंबित नोंद रिमाइंडर (Pending Today's Entry Reminder for ON Structures) -->
+        <div id="pendingTodayReminderBox" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">⚠️</span>
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-amber-950">आजची प्रलंबित विसर्ग नोंद रिमाइंडर (<span id="pendingTodayCount">0</span> सुरू वितरिका)</h3>
+                <p class="text-[11px] text-amber-800">सध्या सुरू (ON) असलेल्या खालील वितरिकांची आजच्या तारखेची अद्ययावत नोंद झालेली नाही:</p>
+              </div>
+            </div>
+            <button type="button" onclick="switchAppTab('operation')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition">
+              + त्वरित नोंद करा
+            </button>
+          </div>
+          <div id="pendingTodayChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <!-- SDO / EE / SE उपविभाग व शाखानिहाय सारांश तक्ता -->
+        <div id="officerHierarchySummaryCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-slate-50 to-sky-50/50">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-wrdNavy">🏛️ उपविभाग व शाखानिहाय सारांश (SDO / EE / SE Live Summary)</h2>
+              <p class="text-xs text-slate-500">एकूण स्ट्रक्चर्स, सुरू वितरिका (ON), बंद वितरिका (OFF), Tail Reached, चालू विसर्ग (Cusecs) व एकूण पाणी वापर (MCM / TMC)</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-wrdNavy/10 text-wrdNavy">Voided नोंदी वगळून अचूक</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600">
+                  <th class="py-2.5 px-3 font-bold">उपविभाग (Subdivision)</th>
+                  <th class="py-2.5 px-3 font-bold">शाखा / Section</th>
+                  <th class="py-2.5 px-3 font-bold">एकूण</th>
+                  <th class="py-2.5 px-3 font-bold">सुरू (ON)</th>
+                  <th class="py-2.5 px-3 font-bold">बंद (OFF)</th>
+                  <th class="py-2.5 px-3 font-bold">Tail Reached</th>
+                  <th class="py-2.5 px-3 font-bold">चालू विसर्ग (Cusecs)</th>
+                  <th class="py-2.5 px-3 font-bold">एकूण पाणी वापर (MCM / TMC)</th>
+                </tr>
+              </thead>
+              <tbody id="officerHierarchySummaryBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           <div class="bg-gradient-to-br from-sky-50 to-blue-100/70 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-sky-600 transition hover:shadow-md">
             <p class="text-xs font-bold text-sky-900">धरणातून सोडलेला विसर्ग (MC-01)</p>
             <p id="kpiHeadMcDischarge" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">0.00</p>
@@ -406,6 +451,13 @@
               <button type="button" id="btnToggleAllLogs" onclick="toggleAllReportLogs()"
                 class="bg-slate-100 hover:bg-slate-200 text-wrdNavy border border-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl transition">
                 👁️ सर्व Logs उघडा
+              </button>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 px-2.5 py-2 rounded-xl cursor-pointer">
+                <input type="checkbox" id="showVoidedEventsToggle" onchange="renderDashboardTables(); renderConsolidatedReport();" class="rounded text-rose-600">
+                <span>रद्द (Void) Logs पहा</span>
+              </label>
+              <button type="button" onclick="exportConsolidatedReportExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition">
+                📥 Excel (CSV) डाउनलोड
               </button>
               <button onclick="printConsolidatedReport()" class="bg-wrdNavy hover:bg-wrdBlue text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition">
                 🖨️ अहवाल Print / PDF Save करा
@@ -1629,6 +1681,8 @@
       document.getElementById("kpiActiveStructures").textContent = activeCount;
       document.getElementById("kpiTotalDischarge").textContent = totalDischarge.toFixed(2);
       document.getElementById("kpiTailReached").textContent = tailCount;
+      renderPendingTodayReminder(structures, isCR, isHeadMC);
+      renderOfficerHierarchySummary(structures, isCR, isHeadMC);
 
       const filtered = structures
         .filter(s => {
@@ -1806,6 +1860,27 @@
       const btn = document.getElementById("btnSaveOperation");
 
       if (!structureId) return;
+
+      // ऑटो-व्हॅलिडेशन अलर्ट (Auto-Validation Alerts)
+      const designFlow = Number(structObj?.design_discharge_cfs || 0);
+      const warnings = [];
+      if (!alreadyRunning && normalizedEventType === "DISCHARGE_CHANGE") {
+        warnings.push(`• ${structureId} सध्या बंद (OFF) असताना थेट DISCHARGE CHANGE निवडला आहे.`);
+      }
+      if (!alreadyRunning && normalizedEventType === "CLOSE") {
+        warnings.push(`• ${structureId} आधीपासूनच बंद (OFF) आहे.`);
+      }
+      if (desiredRunning && effectiveDischarge <= 0) {
+        warnings.push(`• सुरू (ON) अवस्थेसाठी विसर्ग (Cusecs) 0 पेक्षा जास्त असणे आवश्यक आहे.`);
+      }
+      if (desiredRunning && designFlow > 0 && effectiveDischarge > designFlow * 1.25) {
+        warnings.push(`• नोंदवलेला विसर्ग (${effectiveDischarge.toFixed(2)} Cusecs) हा मंजूर विसर्गाच्या (${designFlow} Cusecs) १.२५ पटीपेक्षा जास्त आहे!`);
+      }
+      if (warnings.length > 0) {
+        const proceed = confirm("⚠️ ऑटो-व्हॅलिडेशन सावधानता:\n\n" + warnings.join("\n") + "\n\nतरीही ही नोंद Save करायची आहे का?");
+        if (!proceed) return;
+      }
+
       btn.disabled = true;
       btn.textContent = "नोंद Save होत आहे...";
 
@@ -2039,10 +2114,11 @@
       setTimeout(() => document.body.classList.remove("print-report"), 500);
     }
 
-    function getFilteredSeasonRotationEvents() {
+    function getFilteredSeasonRotationEvents(includeVoided = false) {
       const selSeason = document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
       const selRot = document.getElementById("globalRotationFilter")?.value || "1";
       return orgData.operationEvents.filter(ev => {
+        if (!includeVoided && ev.is_voided === true) return false;
         const evSeason = (ev.season || "रब्बी 2026-27").trim();
         const evRot = String(ev.rotation_no ?? 1);
         const matchSeason = selSeason === "ALL" || evSeason === selSeason;
@@ -2168,15 +2244,19 @@
 
           const dtSec = Math.max(0, (t2 - t1) / 1000);
           const sysTimeTag = cur.created_at ? ` | नोंद वेळ: ${formatDt(cur.created_at)}` : "";
+          const canVoidRole = ["admin", "superadmin", "sdo", "subdivision_officer", "division_officer", "ee", "ee1", "ee2", "se"].includes(((getSession()?.role) || "").trim().toLowerCase());
+          const voidBtnHtml = (canVoidRole && cur.id)
+            ? ` <button type="button" onclick="openVoidEventModal('${cur.id}', '${s.id}')" class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold">Void</button>`
+            : "";
           if (q > 0) {
             totalActiveSec += dtSec;
             const segMcm = q * dtSec * CUSEC_SEC_TO_MCM;
             totalMcm += segMcm;
             const hrs = (dtSec / 3600).toFixed(1);
-            stepLogs.push(`${formatDt(cur.event_time)} → ${q.toFixed(1)} Cusecs (${hrs} तास = ${segMcm.toFixed(4)} MCM) — [${stepOfficer}${sysTimeTag}]`);
+            stepLogs.push(`${formatDt(cur.event_time)} → ${q.toFixed(1)} Cusecs (${hrs} तास = ${segMcm.toFixed(4)} MCM) — [${stepOfficer}${sysTimeTag}]${voidBtnHtml}`);
           } else if (isClosedSeg) {
             const hrs = (dtSec / 3600).toFixed(1);
-            stepLogs.push(`${formatDt(cur.event_time)} → बंद (CLOSE • ${hrs} तास बंद) — [${stepOfficer}${sysTimeTag}]`);
+            stepLogs.push(`${formatDt(cur.event_time)} → बंद (CLOSE • ${hrs} तास बंद) — [${stepOfficer}${sysTimeTag}]${voidBtnHtml}`);
           }
         }
 
@@ -2343,7 +2423,17 @@
              <div id="${safeRowId}" class="report-log-details hidden mt-1.5 space-y-1 bg-slate-50 p-2 rounded-lg border border-slate-200 max-h-48 overflow-y-auto">
                ${meta.stepLogs.map(l => `<div class="text-[11px] text-slate-700 leading-snug">• ${l}</div>`).join("")}
              </div>`
-          : `<span class="text-xs text-slate-400">—</span>`;
+          : `<span class="text-xs text-slate-400">—</span>`) + voidedBadgeHtml;
+        const showVoided = Boolean(document.getElementById("showVoidedEventsToggle")?.checked);
+        const voidedForStruct = showVoided
+          ? orgData.operationEvents.filter(e => e.structure_id === st.id && e.is_voided === true)
+          : [];
+        const voidedBadgeHtml = voidedForStruct.length > 0
+          ? `<div class="mt-1.5 space-y-1 bg-rose-50 border border-rose-200 rounded-lg p-2">
+               <div class="text-[10px] font-bold text-rose-800">🚫 रद्द (Voided) नोंदी (${voidedForStruct.length}):</div>
+               ${voidedForStruct.map(v => `<div class="text-[10px] line-through text-rose-700">${formatDtVoid(v.event_time)} • ${Number(v.discharge_cfs || 0).toFixed(2)} Cusecs</div><div class="text-[10px] text-rose-800">कारण: ${v.void_reason || "-"} (${v.voided_by || "अधिकारी"})</div>`).join("")}
+             </div>`
+          : "";
         return `
           <tr class="hover:bg-slate-50 align-top">
             <td class="py-3 px-3 text-slate-500">${idx + 1}</td>
@@ -2455,6 +2545,259 @@
       }
     }
 
+
+    function formatDtVoid(raw) {
+      if (!raw) return "-";
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderPendingTodayReminder(structures, isCR, isHeadMC) {
+      const box = document.getElementById("pendingTodayReminderBox");
+      const countEl = document.getElementById("pendingTodayCount");
+      const chipsEl = document.getElementById("pendingTodayChips");
+      if (!box || !countEl || !chipsEl) return;
+
+      const todayKey = new Date().toLocaleDateString("en-CA");
+      const validEvs = getFilteredSeasonRotationEvents(false);
+      const updatedTodaySet = new Set();
+      validEvs.forEach(ev => {
+        const refTime = ev.event_time || ev.created_at;
+        if (!refTime) return;
+        const dKey = new Date(refTime).toLocaleDateString("en-CA");
+        if (dKey === todayKey) updatedTodaySet.add(String(ev.structure_id).trim());
+      });
+
+      const pendingOnList = structures.filter(s => {
+        if (isCR(s) || isHeadMC(s)) return false;
+        const isOn = Number(s.current_discharge_cfs || 0) > 0;
+        return isOn && !updatedTodaySet.has(String(s.id).trim());
+      });
+
+      if (pendingOnList.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      box.classList.remove("hidden");
+      countEl.textContent = pendingOnList.length;
+      chipsEl.innerHTML = pendingOnList.map(s =>
+        `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-amber-950 border border-amber-300 shadow-2xs">${s.id} — ${s.name || ""} (${Number(s.current_discharge_cfs || 0).toFixed(1)} Cusecs)</span>`
+      ).join("");
+    }
+
+    function renderOfficerHierarchySummary(structures, isCR, isHeadMC) {
+      const card = document.getElementById("officerHierarchySummaryCard");
+      const tbody = document.getElementById("officerHierarchySummaryBody");
+      if (!card || !tbody) return;
+
+      const role = ((getSession()?.role) || "").trim().toLowerCase();
+      const isSeniorOfficer = ["admin", "superadmin", "ce", "se", "ee1", "ee2", "division_officer", "sdo", "subdivision_officer"].includes(role);
+      if (!isSeniorOfficer) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const subMap = new Map(orgData.subdivisions.map(sd => [String(sd.id).toLowerCase(), sd]));
+      const brMap = new Map(orgData.branches.map(b => [String(b.id).toLowerCase(), b]));
+      const structMapByStruct = new Map(orgData.structureMappings.map(m => [String(m.structure_id).trim(), m]));
+      const metaMap = buildStructureOperationMetaMap();
+
+      const groups = new Map();
+      structures.forEach(s => {
+        if (isHeadMC(s)) return;
+        const m = structMapByStruct.get(String(s.id).trim()) || {};
+        const sdObj = m.subdivision_id ? subMap.get(String(m.subdivision_id).toLowerCase()) : null;
+        const brObj = m.branch_id ? brMap.get(String(m.branch_id).toLowerCase()) : null;
+        const sdLabel = sdObj ? `${sdObj.name}${sdObj.code ? ` (${sdObj.code})` : ""}` : "Unmapped Subdivision";
+        const brLabel = brObj ? `${brObj.name}${brObj.code ? ` (${brObj.code})` : ""}` : "Unmapped Branch";
+        const key = `${sdLabel}|||${brLabel}`;
+
+        if (!groups.has(key)) {
+          groups.set(key, {
+            sdLabel,
+            brLabel,
+            total: 0,
+            onCount: 0,
+            offCount: 0,
+            tailCount: 0,
+            cusecs: 0,
+            mcm: 0
+          });
+        }
+        const g = groups.get(key);
+        g.total++;
+        const isOn = Number(s.current_discharge_cfs || 0) > 0;
+        if (!isCR(s)) {
+          if (isOn) {
+            g.onCount++;
+            g.cusecs += Number(s.current_discharge_cfs || 0);
+          } else {
+            g.offCount++;
+          }
+          if (s.tail_reached) g.tailCount++;
+        }
+        const meta = metaMap.get(s.id);
+        g.mcm += Number(meta?.totalMcm || 0);
+      });
+
+      const rows = Array.from(groups.values()).sort((a, b) => a.sdLabel.localeCompare(b.sdLabel) || a.brLabel.localeCompare(b.brLabel));
+      if (rows.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      const MCM_TO_TMC = 1 / 28.3168466;
+      tbody.innerHTML = rows.map(g => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-slate-800">${g.sdLabel}</td>
+          <td class="py-2.5 px-3 font-semibold text-wrdNavy">${g.brLabel}</td>
+          <td class="py-2.5 px-3 font-bold">${g.total}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-700">${g.onCount}</td>
+          <td class="py-2.5 px-3 font-semibold text-rose-700">${g.offCount}</td>
+          <td class="py-2.5 px-3 font-bold text-indigo-700">${g.tailCount}</td>
+          <td class="py-2.5 px-3 font-bold text-wrdAccent">${g.cusecs.toFixed(2)} Cusecs</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${g.mcm.toFixed(4)} MCM <span class="text-xs text-slate-500">(${(g.mcm * MCM_TO_TMC).toFixed(4)} TMC)</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function openVoidEventModal(eventId, structureId) {
+      const ev = orgData.operationEvents.find(e => String(e.id) === String(eventId));
+      document.getElementById("voidTargetEventId").value = eventId;
+      document.getElementById("voidTargetStructureId").value = structureId;
+      document.getElementById("voidReasonInput").value = "";
+      document.getElementById("voidEventSummaryBox").innerHTML = ev
+        ? `<div><strong>Structure:</strong> ${structureId}</div><div><strong>वेळ:</strong> ${formatDtVoid(ev.event_time)}</div><div><strong>प्रकार व विसर्ग:</strong> ${ev.event_type || "-"} • ${Number(ev.discharge_cfs || 0).toFixed(2)} Cusecs</div>`
+        : `<div><strong>Event ID:</strong> ${eventId}</div>`;
+      document.getElementById("voidEventModal").classList.remove("hidden");
+    }
+
+    function closeVoidEventModal() {
+      document.getElementById("voidEventModal").classList.add("hidden");
+    }
+
+    async function submitVoidEvent(e) {
+      e.preventDefault();
+      const session = getSession();
+      const eventId = document.getElementById("voidTargetEventId").value;
+      const structureId = document.getElementById("voidTargetStructureId").value;
+      const reason = document.getElementById("voidReasonInput").value.trim();
+      const btn = document.getElementById("btnConfirmVoidEvent");
+      if (!eventId || !reason) return;
+
+      btn.disabled = true;
+      btn.textContent = "Void करत आहे...";
+      try {
+        await sbFetch(`/rest/v1/canal_operation_events?id=eq.${encodeURIComponent(eventId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            is_voided: true,
+            void_reason: reason,
+            voided_by: session?.full_name || session?.username || "अधिकारी",
+            voided_at: new Date().toISOString()
+          })
+        });
+
+        const remainingValid = orgData.operationEvents
+          .filter(ev => ev.structure_id === structureId && String(ev.id) !== String(eventId) && ev.is_voided !== true)
+          .sort((a, b) => new Date(b.event_time || 0).getTime() - new Date(a.event_time || 0).getTime());
+
+        const latestValid = remainingValid[0] || null;
+        const isClosed = latestValid && ["CLOSE", "STOP"].includes((latestValid.event_type || "").toUpperCase());
+        const nextFlow = (!latestValid || isClosed) ? 0 : Number(latestValid.discharge_cfs || 0);
+        const nextStatus = nextFlow > 0 ? "ON" : "OFF";
+
+        await sbFetch(`/rest/v1/structures?id=eq.${encodeURIComponent(structureId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            current_status: nextStatus,
+            current_discharge_cfs: nextFlow,
+            tail_reached: nextFlow > 0 ? Boolean(latestValid?.tail_reached) : false
+          })
+        }).catch(() => {});
+
+        await sbFetch("/rest/v1/distributary_operation_state?on_conflict=structure_id", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            structure_id: structureId,
+            status: nextFlow > 0 ? "running" : "closed",
+            current_discharge_cfs: nextFlow
+          })
+        }).catch(() => {});
+
+        showToast(`नोंद यशस्वीरीत्या Void (रद्द) झाली (${structureId})!`, "success");
+        closeVoidEventModal();
+        await refreshAllAppData(true);
+      } catch (err) {
+        showToast("Void Error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "खात्रीने नोंद रद्द (Void) करा";
+      }
+    }
+
+    function exportConsolidatedReportExcel() {
+      const isCR = (s) => (s.id || "").toUpperCase().startsWith("CR") ||
+                          (s.structure_type || "").toLowerCase().includes("cross regulator");
+      const isHeadMC = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
+      const list = getAccessibleStructures().slice().sort((a, b) => {
+        const aHead = isHeadMC(a) ? 1 : 0;
+        const bHead = isHeadMC(b) ? 1 : 0;
+        if (bHead !== aHead) return bHead - aHead;
+        return (a.id || "").localeCompare(b.id || "", undefined, { numeric: true });
+      });
+      const metaMap = buildStructureOperationMetaMap();
+      const sVal = document.getElementById("reportSeasonFilter")?.value || document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
+      const rVal = document.getElementById("reportRotationFilter")?.value || document.getElementById("globalRotationFilter")?.value || "1";
+
+      const headers = [
+        "Sr No", "Season", "Rotation", "Structure ID", "Structure Name",
+        "Status", "Current Discharge (Cusecs)", "Rotation Days", "Remaining Status",
+        "Start Date/Time", "Total Water Use (MCM)", "Total Water Use (TMC)",
+        "Updated By", "Tail Reached"
+      ];
+      const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.map(escapeCsv).join(",")];
+
+      list.forEach((st, idx) => {
+        const isOn = Number(st.current_discharge_cfs || 0) > 0;
+        const m = metaMap.get(st.id) || {};
+        lines.push([
+          idx + 1,
+          sVal,
+          rVal,
+          st.id,
+          st.name || "",
+          isCR(st) ? "CR" : (isOn ? "ON" : "OFF"),
+          Number(st.current_discharge_cfs || 0).toFixed(2),
+          m.rotDays ?? "",
+          m.remainingDaysText || "",
+          m.startDateText || "",
+          Number(m.totalMcm || 0).toFixed(4),
+          Number(m.totalTmc || 0).toFixed(4),
+          m.updatedByText || "",
+          st.tail_reached ? "YES" : "NO"
+        ].map(escapeCsv).join(","));
+      });
+
+      const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `PLBC_Report_${sVal.replace(/\s+/g, "_")}_Rot_${rVal}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Excel (CSV) अहवाल डाउनलोड झाला!", "success");
+    }
+
     window.addEventListener("DOMContentLoaded", async () => {
       setDefaultOperationDateTime();
       document.getElementById("cfgUrl").value = getSbUrl();
@@ -2469,5 +2812,35 @@
       }
     });
   </script>
+
+  <!-- ==================== VOID / CANCEL EVENT MODAL (SDO / EE / SE / ADMIN) ==================== -->
+  <div id="voidEventModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-rose-700">🚫 चुकीची नोंद रद्द करा (Void Event Log)</h3>
+        <button type="button" onclick="closeVoidEventModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">नोंद डेटाबेसमधून पुसली जाणार नाही; ती <strong>Cancelled / Voided</strong> म्हणून इतिहासात राहील आणि चालू विसर्ग व <strong>MCM / TMC</strong> गणितातून आपोआप वगळली जाईल.</p>
+      <div id="voidEventSummaryBox" class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-950 font-medium"></div>
+      <form onsubmit="submitVoidEvent(event)" class="space-y-3">
+        <input type="hidden" id="voidTargetEventId" />
+        <input type="hidden" id="voidTargetStructureId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">रद्द करण्याचे कारण (Void Reason) *</label>
+          <input id="voidReasonInput" type="text" required placeholder="उदा. चुकीचा विसर्ग / चुकीची तारीख-वेळ नोंदवली गेली"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" id="btnConfirmVoidEvent" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+            खात्रीने नोंद रद्द (Void) करा
+          </button>
+          <button type="button" onclick="closeVoidEventModal()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-sm transition">
+            रद्द करा
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </body>
 </html>
