@@ -228,6 +228,9 @@
           <button data-tab="report" onclick="switchAppTab('report')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
             📋 एकत्रित संचालन अहवाल
           </button>
+          <button data-tab="summary" id="navTabSummary" onclick="switchAppTab('summary')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
+            🏛️ उपविभाग / शाखा सारांश
+          </button>
           <button data-tab="mapping" id="navTabMapping" onclick="switchAppTab('mapping')" class="nav-tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-white/10">
             🗺️ Structure → Section Officer Mapping
           </button>
@@ -288,34 +291,6 @@
             </button>
           </div>
           <div id="pendingTodayChips" class="flex flex-wrap gap-1.5 pt-1"></div>
-        </div>
-
-        <!-- SDO / EE / SE उपविभाग व शाखानिहाय सारांश तक्ता -->
-        <div id="officerHierarchySummaryCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-slate-50 to-sky-50/50">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-wrdNavy">🏛️ उपविभाग व शाखानिहाय सारांश (SDO / EE / SE Live Summary)</h2>
-              <p class="text-xs text-slate-500">एकूण स्ट्रक्चर्स, सुरू वितरिका (ON), बंद वितरिका (OFF), Tail Reached, चालू विसर्ग (Cusecs) व एकूण पाणी वापर (MCM / TMC)</p>
-            </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-wrdNavy/10 text-wrdNavy">Voided नोंदी वगळून अचूक</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600">
-                  <th class="py-2.5 px-3 font-bold">उपविभाग (Subdivision)</th>
-                  <th class="py-2.5 px-3 font-bold">शाखा / Section</th>
-                  <th class="py-2.5 px-3 font-bold">एकूण</th>
-                  <th class="py-2.5 px-3 font-bold">सुरू (ON)</th>
-                  <th class="py-2.5 px-3 font-bold">बंद (OFF)</th>
-                  <th class="py-2.5 px-3 font-bold">Tail Reached</th>
-                  <th class="py-2.5 px-3 font-bold">चालू विसर्ग (Cusecs)</th>
-                  <th class="py-2.5 px-3 font-bold">एकूण पाणी वापर (MCM / TMC)</th>
-                </tr>
-              </thead>
-              <tbody id="officerHierarchySummaryBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-            </table>
-          </div>
         </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -415,6 +390,41 @@
               <tbody id="eventsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
                 <tr><td colspan="6" class="py-6 text-center text-slate-400">नोंदी लोड होत आहेत...</td></tr>
               </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: SUBDIVISION & BRANCH SUMMARY ==================== -->
+      <section id="view-summary" class="app-view hidden space-y-6">
+        <div id="officerHierarchySummaryCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-slate-50 to-sky-50/50">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-wrdNavy">🏛️ उपविभाग व शाखानिहाय सारांश (SDO / EE / SE Live Summary)</h2>
+              <p class="text-xs text-slate-500">एकूण स्ट्रक्चर्स, सुरू वितरिका (ON), बंद वितरिका (OFF), Tail Reached, चालू विसर्ग (Cusecs) व एकूण पाणी वापर (MCM / TMC)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-wrdNavy/10 text-wrdNavy">Voided नोंदी वगळून अचूक</span>
+              <button type="button" onclick="window.print()" class="no-print bg-wrdNavy hover:bg-wrdBlue text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                🖨️ Print
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600">
+                  <th class="py-2.5 px-3 font-bold">उपविभाग (Subdivision)</th>
+                  <th class="py-2.5 px-3 font-bold">शाखा / Section</th>
+                  <th class="py-2.5 px-3 font-bold">एकूण</th>
+                  <th class="py-2.5 px-3 font-bold">सुरू (ON)</th>
+                  <th class="py-2.5 px-3 font-bold">बंद (OFF)</th>
+                  <th class="py-2.5 px-3 font-bold">Tail Reached</th>
+                  <th class="py-2.5 px-3 font-bold">चालू विसर्ग (Cusecs)</th>
+                  <th class="py-2.5 px-3 font-bold">एकूण पाणी वापर (MCM / TMC)</th>
+                </tr>
+              </thead>
+              <tbody id="officerHierarchySummaryBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -1427,6 +1437,9 @@
       document.getElementById(`view-${tabName}`)?.classList.remove("hidden");
       if (tabName === "report") {
         renderConsolidatedReport();
+      }
+      if (tabName === "summary") {
+        renderDashboardTables();
       }
       if (tabName === "operation") {
         setDefaultOperationDateTime();
