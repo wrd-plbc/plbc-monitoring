@@ -2415,15 +2415,6 @@
         const isOn = Number(st.current_discharge_cfs || 0) > 0;
         const meta = metaMap.get(st.id) || { rotationHtml: "-", startDateText: "-", waterUsedHtml: "-", stepLogs: [], updatedByText: "-" };
         const safeRowId = `rep_logs_${idx}`;
-        const logsHtml = meta.stepLogs.length > 0
-          ? `<button type="button" onclick="toggleSingleReportLog('${safeRowId}', this)"
-               class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-wrdNavy border border-sky-300 transition">
-               <span>📋 View Log (${meta.stepLogs.length})</span>
-             </button>
-             <div id="${safeRowId}" class="report-log-details hidden mt-1.5 space-y-1 bg-slate-50 p-2 rounded-lg border border-slate-200 max-h-48 overflow-y-auto">
-               ${meta.stepLogs.map(l => `<div class="text-[11px] text-slate-700 leading-snug">• ${l}</div>`).join("")}
-             </div>`
-          : `<span class="text-xs text-slate-400">—</span>`) + voidedBadgeHtml;
         const showVoided = Boolean(document.getElementById("showVoidedEventsToggle")?.checked);
         const voidedForStruct = showVoided
           ? orgData.operationEvents.filter(e => e.structure_id === st.id && e.is_voided === true)
@@ -2434,6 +2425,15 @@
                ${voidedForStruct.map(v => `<div class="text-[10px] line-through text-rose-700">${formatDtVoid(v.event_time)} • ${Number(v.discharge_cfs || 0).toFixed(2)} Cusecs</div><div class="text-[10px] text-rose-800">कारण: ${v.void_reason || "-"} (${v.voided_by || "अधिकारी"})</div>`).join("")}
              </div>`
           : "";
+        const logsHtml = (meta.stepLogs.length > 0
+          ? `<button type="button" onclick="toggleSingleReportLog('${safeRowId}', this)"
+               class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-wrdNavy border border-sky-300 transition">
+               <span>📋 View Log (${meta.stepLogs.length})</span>
+             </button>
+             <div id="${safeRowId}" class="report-log-details hidden mt-1.5 space-y-1 bg-slate-50 p-2 rounded-lg border border-slate-200 max-h-48 overflow-y-auto">
+               ${meta.stepLogs.map(l => `<div class="text-[11px] text-slate-700 leading-snug">• ${l}</div>`).join("")}
+             </div>`
+          : `<span class="text-xs text-slate-400">—</span>`) + voidedBadgeHtml;
         return `
           <tr class="hover:bg-slate-50 align-top">
             <td class="py-3 px-3 text-slate-500">${idx + 1}</td>
