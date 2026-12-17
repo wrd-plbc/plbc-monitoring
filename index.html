@@ -276,7 +276,7 @@
           </div>
         </div>
 
-<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           <div class="bg-gradient-to-br from-sky-50 to-blue-100/70 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-sky-600 transition hover:shadow-md">
             <p class="text-xs font-bold text-sky-900">धरणातून सोडलेला विसर्ग (MC-01)</p>
             <p id="kpiHeadMcDischarge" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">0.00</p>
@@ -340,7 +340,7 @@
                   <th class="py-3 px-4 font-bold">चालू विसर्ग (Cusecs)</th>
                   <th class="py-3 px-4 font-bold">स्थिती</th>
                   <th class="py-3 px-4 font-bold">पाळी / शिल्लक दिवस</th>
-                  <th class="py-3 px-4 font-bold">सुरू तारीख / वेळ</th>
+                  <th class="py-3 px-4 font-bold">सुरू / बंद तारीख व वेळ</th>
                   <th class="py-3 px-4 font-bold">एकूण पाणी वापर (MCM / TMC)</th>
                   <th class="py-3 px-4 font-bold">कोणी अपडेट केले</th>
                   <th class="py-3 px-4 font-bold">Tail Reach</th>
@@ -467,7 +467,7 @@
                   <th class="py-3 px-3 font-bold">स्थिती</th>
                   <th class="py-3 px-3 font-bold">चालू विसर्ग (Cusecs)</th>
                   <th class="py-3 px-3 font-bold">पाळी / शिल्लक दिवस</th>
-                  <th class="py-3 px-3 font-bold">सुरू तारीख / वेळ</th>
+                  <th class="py-3 px-3 font-bold">सुरू / बंद तारीख व वेळ</th>
                   <th class="py-3 px-3 font-bold">एकूण पाणी वापर (MCM)</th>
                   <th class="py-3 px-3 font-bold">विसर्ग बदल नोंदी (Logs)</th>
                   <th class="py-3 px-3 font-bold">कोणी अपडेट केले</th>
@@ -489,6 +489,9 @@
             <div>
               <h2 class="text-lg font-bold text-wrdNavy">विसर्ग / कालवा संचालन नोंद (Discharge Entry)</h2>
               <p class="text-xs text-slate-500 mt-0.5">वितरिका किंवा लघुकालव्याचा चालू विसर्ग, स्वतंत्र Tail Reached व संचालन नोंदवा.</p>
+              <div class="mt-2 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold rounded-xl px-3 py-2">
+                ⚠️ कृपया नोंद Save करण्यापूर्वी <strong>हंगाम व आवर्तन क्रमांक (उदा. आवर्तन क्र. 2)</strong> योग्य निवडला असल्याची खात्री करा.
+              </div>
             </div>
 
             <form id="operationForm" onsubmit="submitCanalOperation(event)" class="space-y-4">
@@ -1759,7 +1762,7 @@
           const dt = ev.event_time ? new Date(ev.event_time).toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-";
           const officerName = ev.recorded_by ? (profMap.get(ev.recorded_by) || "अधिकारी") : "-";
           const rotLabel = (ev.rotation_period_days != null && ev.rotation_period_days !== "") ? ` • ${ev.rotation_period_days} दिवस` : "";
-          const seasonTag = `${ev.season || "रब्बी 2026-27"} (आवर्तन ${ev.rotation_no ?? 1})`;
+          const seasonTag = `${ev.season || "रब्बी 2026-27"} (आवर्तन ${ev.rotation_no ?? 2})`;
           return `
             <tr class="hover:bg-slate-50">
               <td class="py-2.5 px-4 text-xs text-slate-500 whitespace-nowrap">${dt}<div class="text-[10px] font-semibold text-wrdBlue">${seasonTag}</div></td>
@@ -1830,7 +1833,6 @@
       const parsedFlow = rawFlowInput === "" && isTailOnly ? currentLiveFlow : parseFloat(rawFlowInput || "0");
       const discharge = isNaN(parsedFlow) ? 0 : parsedFlow;
 
-      // स्ट्रक्चर आधीपासून सुरू असेल तर 'OPEN' ऐवजी 'DISCHARGE_CHANGE' वापरा (अतिरिक्त OPEN लॉग टाळण्यासाठी)
       const normalizedEventType = isTailOnly
         ? (alreadyRunning ? "DISCHARGE_CHANGE" : "OPEN")
         : ((rawEventType === "OPEN" && alreadyRunning) ? "DISCHARGE_CHANGE" : rawEventType);
@@ -1855,6 +1857,13 @@
       const btn = document.getElementById("btnSaveOperation");
 
       if (!structureId) return;
+
+      const chosenSeason = document.getElementById("opSeason")?.value || "रब्बी 2026-27";
+      const chosenRotNo = document.getElementById("opRotationNo")?.value || "2";
+      const confirmRotOk = confirm(
+        `कृपया आवर्तन क्रमांक तपासा:\n\n• हंगाम: ${chosenSeason}\n• आवर्तन क्रमांक: आवर्तन क्र. ${chosenRotNo}\n• Structure: ${structureId}\n\nआवर्तन क्रमांक योग्य आहे का? (OK दाबल्यास नोंद Save होईल)`
+      );
+      if (!confirmRotOk) return;
 
       // ऑटो-व्हॅलिडेशन अलर्ट (Auto-Validation Alerts)
       const designFlow = Number(structObj?.design_discharge_cfs || 0);
@@ -1886,8 +1895,8 @@
             headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
             body: JSON.stringify({
               structure_id: structureId,
-              season: document.getElementById("opSeason")?.value || "रब्बी 2026-27",
-              rotation_no: parseInt(document.getElementById("opRotationNo")?.value || "2", 10),
+              season: chosenSeason,
+              rotation_no: parseInt(chosenRotNo, 10),
               event_type: normalizedEventType,
               status_after_event: statusAfter,
               discharge_cfs: effectiveDischarge,
@@ -1923,10 +1932,8 @@
         }).catch(() => {});
 
         const nowStr = new Date().toLocaleString("en-IN");
-        const selectedSeason = document.getElementById("opSeason")?.value || "रब्बी 2026-27";
-        const selectedRotNo = document.getElementById("opRotationNo")?.value || "2";
         document.getElementById("receiptBody").innerHTML = `
-          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">हंगाम व आवर्तन:</span><span class="font-bold text-wrdBlue">${selectedSeason} • आवर्तन क्र. ${selectedRotNo}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">हंगाम व आवर्तन:</span><span class="font-bold text-wrdBlue">${chosenSeason} • आवर्तन क्र. ${chosenRotNo}</span></div>
           <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">दिनांक व वेळ:</span><span class="font-bold">${nowStr}</span></div>
           <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">Structure:</span><span class="font-bold text-wrdNavy">${structureId} — ${structObj?.name || ""}</span></div>
           <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">संचालन प्रकार:</span><span class="font-bold">${isTailOnly ? "TAIL_REACHED" : normalizedEventType} (${statusAfter})</span></div>
@@ -2115,7 +2122,7 @@
       return orgData.operationEvents.filter(ev => {
         if (!includeVoided && ev.is_voided === true) return false;
         const evSeason = (ev.season || "रब्बी 2026-27").trim();
-        const evRot = String(ev.rotation_no ?? 1);
+        const evRot = String(ev.rotation_no ?? 2);
         const matchSeason = selSeason === "ALL" || evSeason === selSeason;
         const matchRot = selRot === "ALL" || evRot === selRot;
         return matchSeason && matchRot;
@@ -2207,7 +2214,6 @@
           return t === "OPEN" || t === "START" || st === "ON" || st === "RUNNING";
         }) || evList[0] || lastEv;
 
-        // नवीनतम नोंदीतील पाळी दिवस (created_at / event_time नुसार सर्वात अलीकडील) प्राधान्याने घ्या
         const latestRotEv = evList
           .filter(e => e.rotation_period_days != null && e.rotation_period_days !== "" && Number(e.rotation_period_days) > 0)
           .sort((a, b) => new Date(b.created_at || b.event_time || 0).getTime() - new Date(a.created_at || a.event_time || 0).getTime())[0];
@@ -2268,7 +2274,6 @@
           }
         }
 
-        // आवर्तनात वितरिका सुरू झालेली असल्यास बंद केल्याची नोंद स्पष्ट दिसण्यासाठी सारांश नोंद लॉगमध्ये दाखवा
         const hasAnyOpenSeg = evList.some(e => {
           const t = (e.event_type || "").toUpperCase();
           const st = (e.status_after_event || "").toUpperCase();
@@ -2564,7 +2569,6 @@
       }
     }
 
-
     function formatDtVoid(raw) {
       if (!raw) return "-";
       const d = new Date(raw);
@@ -2772,7 +2776,7 @@
         ].map(escapeCsv).join(","));
       });
 
-      const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
