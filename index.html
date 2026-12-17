@@ -266,8 +266,8 @@
             </select>
             <select id="globalRotationFilter" onchange="onGlobalSeasonRotationChange()"
               class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-wrdNavy bg-sky-50/50 focus:outline-none focus:ring-2 focus:ring-wrdAccent">
-              <option value="1" selected>आवर्तन क्र. 1</option>
-              <option value="2">आवर्तन क्र. 2</option>
+              <option value="1">आवर्तन क्र. 1</option>
+              <option value="2" selected>आवर्तन क्र. 2</option>
               <option value="3">आवर्तन क्र. 3</option>
               <option value="4">आवर्तन क्र. 4</option>
               <option value="5">आवर्तन क्र. 5</option>
@@ -434,8 +434,8 @@
               </select>
               <select id="reportRotationFilter" onchange="onReportSeasonRotationChange()"
                 class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-wrdNavy bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-wrdAccent">
-                <option value="1" selected>आवर्तन क्र. 1</option>
-                <option value="2">आवर्तन क्र. 2</option>
+                <option value="1">आवर्तन क्र. 1</option>
+                <option value="2" selected>आवर्तन क्र. 2</option>
                 <option value="3">आवर्तन क्र. 3</option>
                 <option value="4">आवर्तन क्र. 4</option>
                 <option value="5">आवर्तन क्र. 5</option>
@@ -508,8 +508,8 @@
                   <label class="block text-xs font-bold text-wrdNavy mb-1">आवर्तन क्रमांक (Rotation No.) *</label>
                   <select id="opRotationNo" required onchange="syncOpSeasonToGlobal()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-wrdAccent">
-                    <option value="1" selected>आवर्तन क्र. 1</option>
-                    <option value="2">आवर्तन क्र. 2</option>
+                    <option value="1">आवर्तन क्र. 1</option>
+                    <option value="2" selected>आवर्तन क्र. 2</option>
                     <option value="3">आवर्तन क्र. 3</option>
                     <option value="4">आवर्तन क्र. 4</option>
                     <option value="5">आवर्तन क्र. 5</option>
@@ -1887,7 +1887,7 @@
             body: JSON.stringify({
               structure_id: structureId,
               season: document.getElementById("opSeason")?.value || "रब्बी 2026-27",
-              rotation_no: parseInt(document.getElementById("opRotationNo")?.value || "1", 10),
+              rotation_no: parseInt(document.getElementById("opRotationNo")?.value || "2", 10),
               event_type: normalizedEventType,
               status_after_event: statusAfter,
               discharge_cfs: effectiveDischarge,
@@ -1924,7 +1924,7 @@
 
         const nowStr = new Date().toLocaleString("en-IN");
         const selectedSeason = document.getElementById("opSeason")?.value || "रब्बी 2026-27";
-        const selectedRotNo = document.getElementById("opRotationNo")?.value || "1";
+        const selectedRotNo = document.getElementById("opRotationNo")?.value || "2";
         document.getElementById("receiptBody").innerHTML = `
           <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">हंगाम व आवर्तन:</span><span class="font-bold text-wrdBlue">${selectedSeason} • आवर्तन क्र. ${selectedRotNo}</span></div>
           <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500">दिनांक व वेळ:</span><span class="font-bold">${nowStr}</span></div>
@@ -2111,7 +2111,7 @@
 
     function getFilteredSeasonRotationEvents(includeVoided = false) {
       const selSeason = document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
-      const selRot = document.getElementById("globalRotationFilter")?.value || "1";
+      const selRot = document.getElementById("globalRotationFilter")?.value || "2";
       return orgData.operationEvents.filter(ev => {
         if (!includeVoided && ev.is_voided === true) return false;
         const evSeason = (ev.season || "रब्बी 2026-27").trim();
@@ -2393,7 +2393,7 @@
       const nowStr = new Date().toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
       const metaEl = document.getElementById("reportGeneratedMeta");
       const sVal = document.getElementById("reportSeasonFilter")?.value || document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
-      const rVal = document.getElementById("reportRotationFilter")?.value || document.getElementById("globalRotationFilter")?.value || "1";
+      const rVal = document.getElementById("reportRotationFilter")?.value || document.getElementById("globalRotationFilter")?.value || "2";
       const sLbl = sVal === "ALL" ? "सर्व हंगाम" : sVal;
       const rLbl = rVal === "ALL" ? "सर्व आवर्तने" : `आवर्तन क्र. ${rVal}`;
       if (metaEl) metaEl.textContent = `हंगाम: ${sLbl} • ${rLbl} • अहवाल वेळ: ${nowStr}`;
@@ -2739,7 +2739,7 @@
       });
       const metaMap = buildStructureOperationMetaMap();
       const sVal = document.getElementById("reportSeasonFilter")?.value || document.getElementById("globalSeasonFilter")?.value || "रब्बी 2026-27";
-      const rVal = document.getElementById("reportRotationFilter")?.value || document.getElementById("globalRotationFilter")?.value || "1";
+      const rVal = document.getElementById("reportRotationFilter")?.value || document.getElementById("globalRotationFilter")?.value || "2";
 
       const headers = [
         "Sr No", "Season", "Rotation", "Structure ID", "Structure Name",
