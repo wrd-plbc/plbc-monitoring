@@ -276,11 +276,16 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
           <div class="bg-gradient-to-br from-sky-50 to-blue-100/70 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-sky-600 transition hover:shadow-md">
             <p class="text-xs font-bold text-sky-900">धरणातून सोडलेला विसर्ग (MC-01)</p>
             <p id="kpiHeadMcDischarge" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">0.00</p>
             <p id="kpiHeadMcStatus" class="text-[11px] font-semibold text-sky-800/80 mt-1">Main Canal Head (Cusecs)</p>
+          </div>
+          <div id="kpiCardParbhani" class="bg-gradient-to-br from-amber-50 to-orange-100/70 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-amber-600 transition hover:shadow-md">
+            <p class="text-xs font-bold text-amber-950">परभणी विभाग एकूण विसर्ग (Div 2)</p>
+            <p id="kpiParbhaniTotalDischarge" class="text-2xl sm:text-3xl font-bold text-amber-800 mt-1">0.00</p>
+            <p id="kpiParbhaniBreakdown" class="text-[10px] font-semibold text-amber-900/80 mt-1">CR-122: 0 • D-47/48/49: 0 • Esc: 0</p>
           </div>
           <div id="kpiCardAll" onclick="applyKpiStatusFilter('all')"
             class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-wrdNavy ring-2 ring-wrdNavy/10 transition hover:shadow-md">
@@ -891,6 +896,7 @@
     const DEFAULT_SB_URL = "https://avcnvqqrhzdymehxxouh.supabase.co";
     const DEFAULT_SB_KEY = "sb_publishable_mDDvfpPt99i_rRonuwy_kw_SKb67eB1";
     const STORAGE_KEY = "plbc_web_session_v1";
+    const SUBDIV_3_UUID = "494ad7a0-a1cb-49ea-bac7-a88f57358dab";
 
     function getSbUrl() {
       return (localStorage.getItem("plbc_sb_url") || DEFAULT_SB_URL).trim().replace(/\/$/, "");
@@ -921,7 +927,8 @@
       userMappings: [],
       structures: [],
       structureMappings: [],
-      operationEvents: []
+      operationEvents: [],
+      parbhaniDischarge: null
     };
 
     function showToast(message, type = "info") {
@@ -1477,18 +1484,28 @@
       }
     }
 
+        async function fetchParbhaniLiveDischarge() {
+      try {
+        const rows = await sbFetch("/rest/v1/parbhani_div_live_discharge?select=*");
+        return Array.isArray(rows) && rows[0] ? rows[0] : null;
+      } catch {
+        return null;
+      }
+    }
+
     async function refreshAllAppData(isManual = false) {
       try {
         await loadPublicOrgData();
         const session = getSession();
         const uidFilter = session?.user_id ? `?user_id=eq.${session.user_id}&select=*` : "?select=*";
 
-        const [structures, opStates, mappings, userMaps, events] = await Promise.all([
+        const [structures, opStates, mappings, userMaps, events, parbhani] = await Promise.all([
           sbFetch("/rest/v1/structures?select=id,name,structure_type,length_km,division_id,design_discharge_cfs,current_status,current_discharge_cfs,tail_reached&order=division_id,id").catch(() => []),
           sbFetch("/rest/v1/distributary_operation_state?select=*").catch(() => []),
           sbFetch("/rest/v1/plbc_structure_mapping?select=structure_id,subdivision_id,branch_id,beat_id").catch(() => []),
           sbFetch(`/rest/v1/user_mappings${uidFilter}`).catch(() => []),
-          sbFetch("/rest/v1/canal_operation_events?select=*&order=event_time.desc&limit=5000").catch(() => [])
+          sbFetch("/rest/v1/canal_operation_events?select=*&order=event_time.desc&limit=5000").catch(() => []),
+          fetchParbhaniLiveDischarge()
         ]);
 
         if (session && Array.isArray(userMaps) && userMaps.length > 0) {
@@ -1527,6 +1544,7 @@
         orgData.structureMappings = mappings || [];
         orgData.userMappings = userMaps || [];
         orgData.operationEvents = events || [];
+        orgData.parbhaniDischarge = parbhani;
 
         const opViewHidden = document.getElementById("view-operation")?.classList.contains("hidden");
         renderDashboardTables();
@@ -1781,9 +1799,20 @@
       const sel = document.getElementById("opStructureSelect");
       const session = getSession();
       const role = (session?.role || "").trim().toLowerCase();
+      const mc01Map = orgData.structureMappings.find(
+        m => String(m.structure_id || "").trim().toUpperCase() === "MC-01"
+      );
+      const userSubdivId = String(session?.subdivision_id || "").trim().toLowerCase();
+      const isSubdiv3Sdo =
+        ["sdo", "subdivision_officer"].includes(role) &&
+        userSubdivId &&
+        (
+          userSubdivId === SUBDIV_3_UUID ||
+          (mc01Map && String(mc01Map.subdivision_id || "").trim().toLowerCase() === userSubdivId)
+        );
       const list = getAccessibleStructures().filter(s => {
         if ((s.id || "").trim().toUpperCase() !== "MC-01") return true;
-        return ["admin", "superadmin", "ee1", "division_officer"].includes(role);
+        return ["admin", "superadmin", "ce", "se", "ee1", "division_officer"].includes(role) || isSubdiv3Sdo;
       });
       sel.innerHTML = `<option value="">— Structure निवडा (${list.length} उपलब्ध) —</option>` +
         list.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join("");
