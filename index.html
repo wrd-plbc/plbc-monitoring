@@ -1624,6 +1624,15 @@
       }
     }
 
+    function isEsc122Structure(s) {
+      const id = (s?.id || "").trim().toUpperCase();
+      return id === "ESC-ABOVE-CR122" || id === "ESC-122";
+    }
+    function shouldExcludeEsc122FromRoleTotals() {
+      const role = ((getSession()?.role) || "").trim().toLowerCase();
+      return role === "ee1";
+    }
+
     function getAccessibleStructures() {
       const session = getSession();
       if (!session) return [];
@@ -1727,10 +1736,7 @@
       const isCR = (s) => (s.id || "").toUpperCase().startsWith("CR") ||
                           (s.structure_type || "").toLowerCase().includes("cross regulator");
       const isHeadMC = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
-      const isEsc122 = (s) => {
-        const id = (s.id || "").trim().toUpperCase();
-        return id === "ESC-ABOVE-CR122" || id === "ESC-122";
-      };
+      const excludeEsc122 = shouldExcludeEsc122FromRoleTotals();
 
       const mc01 = structures.find(s => isHeadMC(s));
       const mc01Discharge = mc01 ? Number(mc01.current_discharge_cfs || 0) : 0;
@@ -1740,7 +1746,7 @@
       let tailCount = 0;
 
       structures.forEach(s => {
-        if (isCR(s) || isHeadMC(s) || isEsc122(s)) return;
+        if (isCR(s) || isHeadMC(s) || (excludeEsc122 && isEsc122Structure(s))) return;
         const isOn = Number(s.current_discharge_cfs || 0) > 0;
         if (isOn) activeCount++;
         totalDischarge += Number(s.current_discharge_cfs || 0);
@@ -1794,6 +1800,7 @@
           return (a.id || "").localeCompare(b.id || "", undefined, { numeric: true });
         });
 
+      const excludeEsc122Sum = shouldExcludeEsc122FromRoleTotals();
       const metaMap = buildStructureOperationMetaMap();
       const profMap = new Map(orgData.profiles.map(p => [p.id, p.full_name || p.username]));
 
@@ -2486,10 +2493,7 @@
                           (s.structure_type || "").toLowerCase().includes("cross regulator");
       const isHeadMC = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
 
-      const isEsc122 = (s) => {
-        const id = (s.id || "").trim().toUpperCase();
-        return id === "ESC-ABOVE-CR122" || id === "ESC-122";
-      };
+      const excludeEsc122Rep = shouldExcludeEsc122FromRoleTotals();
 
       const list = getAccessibleStructures().slice().sort((a, b) => {
         const aHead = isHeadMC(a) ? 1 : 0;
@@ -2520,7 +2524,7 @@
         const m = metaMap.get(st.id);
         if (isHeadMC(st)) {
           mc01Mcm = m?.totalMcm || 0;
-        } else if (!isCR(st) && !isEsc122(st)) {
+        } else if (!isCR(st) && !(excludeEsc122Rep && isEsc122Structure(st))) {
           if (isOn) onCount++;
           distFlowTotal += Number(st.current_discharge_cfs || 0);
           distMcmTotal += (m?.totalMcm || 0);
@@ -2725,7 +2729,7 @@
         const g = groups.get(key);
         g.total++;
         const isOn = Number(s.current_discharge_cfs || 0) > 0;
-        const isEsc122Sum = ["ESC-ABOVE-CR122", "ESC-122"].includes((s.id || "").trim().toUpperCase());
+        const isEsc122Sum = excludeEsc122Sum && isEsc122Structure(s);
         if (!isCR(s) && !isEsc122Sum) {
           if (isOn) {
             g.onCount++;
