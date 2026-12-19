@@ -1799,8 +1799,6 @@
 
           return (a.id || "").localeCompare(b.id || "", undefined, { numeric: true });
         });
-
-      const excludeEsc122Sum = shouldExcludeEsc122FromRoleTotals();
       const metaMap = buildStructureOperationMetaMap();
       const profMap = new Map(orgData.profiles.map(p => [p.id, p.full_name || p.username]));
 
@@ -2729,6 +2727,7 @@
         const g = groups.get(key);
         g.total++;
         const isOn = Number(s.current_discharge_cfs || 0) > 0;
+        const excludeEsc122Sum = shouldExcludeEsc122FromRoleTotals();
         const isEsc122Sum = excludeEsc122Sum && isEsc122Structure(s);
         if (!isCR(s) && !isEsc122Sum) {
           if (isOn) {
