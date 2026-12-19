@@ -1484,13 +1484,71 @@
       }
     }
 
-        async function fetchParbhaniLiveDischarge() {
+        async function fetchParbhaniLiveDischarge(structuresList = []) {
+      let row = null;
       try {
         const rows = await sbFetch("/rest/v1/parbhani_div_live_discharge?select=*");
-        return Array.isArray(rows) && rows[0] ? rows[0] : null;
+        row = Array.isArray(rows) && rows[0] ? rows[0] : null;
       } catch {
-        return null;
+        row = null;
       }
+
+      const norm = (v) => String(v || "").trim().toUpperCase();
+      const parbhaniEscIds = new Set([
+        "ESC-ABOVE-CR122",
+        "ESC-ABOVE-CR145",
+        "ESC-ABOVE-CR175",
+        "ESC-ABOVE-CR208"
+      ]);
+
+      const sourceStructs = Array.isArray(structuresList) && structuresList.length > 0
+        ? structuresList
+        : (orgData.structures || []);
+
+      const cr122Fallback = sourceStructs
+        .filter(s => ["CR-122", "CR122"].includes(norm(s.id)))
+        .reduce((acc, s) => acc + Number(s.current_discharge_cfs || 0), 0);
+
+      const dyFallback = sourceStructs
+        .filter(s => ["D-47", "D-48", "D-49", "DY-47", "DY-48", "DY-49"].includes(norm(s.id)))
+        .reduce((acc, s) => acc + Number(s.current_discharge_cfs || 0), 0);
+
+      const escFallback = sourceStructs
+        .filter(s => {
+          const id = norm(s.id);
+          const isEsc = String(s.structure_type || "").trim().toLowerCase() === "escape" || id.startsWith("ESC-");
+          const isDiv2 = norm(s.division_id) === "DIV2" || parbhaniEscIds.has(id);
+          return isEsc && isDiv2;
+        })
+        .reduce((acc, s) => acc + Number(s.current_discharge_cfs || 0), 0);
+
+      const viewCr122 = Number(row?.cr_122_cfs ?? 0);
+      const viewDy = Number(row?.dy_47_48_49_cfs ?? 0);
+      const viewEsc = Number(row?.escape_cfs ?? 0);
+      const viewTotal = Number(row?.parbhani_total_cfs ?? (viewCr122 + viewDy + viewEsc));
+
+      const hasViewData = Boolean(row) && (viewTotal > 0 || viewCr122 > 0 || viewDy > 0 || viewEsc > 0);
+      const fallbackTotal = cr122Fallback + dyFallback + escFallback;
+
+      if (hasViewData) {
+        return {
+          cr_122_cfs: viewCr122,
+          dy_47_48_49_cfs: viewDy,
+          escape_cfs: viewEsc,
+          parbhani_total_cfs: viewTotal
+        };
+      }
+
+      if (row || fallbackTotal > 0) {
+        return {
+          cr_122_cfs: viewCr122 || cr122Fallback,
+          dy_47_48_49_cfs: viewDy || dyFallback,
+          escape_cfs: viewEsc || escFallback,
+          parbhani_total_cfs: fallbackTotal
+        };
+      }
+
+      return null;
     }
 
     async function refreshAllAppData(isManual = false) {
@@ -1499,13 +1557,12 @@
         const session = getSession();
         const uidFilter = session?.user_id ? `?user_id=eq.${session.user_id}&select=*` : "?select=*";
 
-        const [structures, opStates, mappings, userMaps, events, parbhani] = await Promise.all([
+        const [structures, opStates, mappings, userMaps, events] = await Promise.all([
           sbFetch("/rest/v1/structures?select=id,name,structure_type,length_km,division_id,design_discharge_cfs,current_status,current_discharge_cfs,tail_reached&order=division_id,id").catch(() => []),
           sbFetch("/rest/v1/distributary_operation_state?select=*").catch(() => []),
           sbFetch("/rest/v1/plbc_structure_mapping?select=structure_id,subdivision_id,branch_id,beat_id").catch(() => []),
           sbFetch(`/rest/v1/user_mappings${uidFilter}`).catch(() => []),
-          sbFetch("/rest/v1/canal_operation_events?select=*&order=event_time.desc&limit=5000").catch(() => []),
-          fetchParbhaniLiveDischarge()
+          sbFetch("/rest/v1/canal_operation_events?select=*&order=event_time.desc&limit=5000").catch(() => [])
         ]);
 
         if (session && Array.isArray(userMaps) && userMaps.length > 0) {
@@ -1544,7 +1601,7 @@
         orgData.structureMappings = mappings || [];
         orgData.userMappings = userMaps || [];
         orgData.operationEvents = events || [];
-        orgData.parbhaniDischarge = parbhani;
+        orgData.parbhaniDischarge = await fetchParbhaniLiveDischarge(orgData.structures);
 
         const opViewHidden = document.getElementById("view-operation")?.classList.contains("hidden");
         renderDashboardTables();
@@ -1693,6 +1750,18 @@
       document.getElementById("kpiHeadMcStatus").textContent = mc01
         ? `${mc01IsOn ? "● सुरू (ON)" : "● बंद (OFF)"} • मंजूर: ${mc01.design_discharge_cfs || 2800} Cusecs`
         : "Main Canal Head (Cusecs)";
+
+      const p = orgData.parbhaniDischarge;
+      const pTotalEl = document.getElementById("kpiParbhaniTotalDischarge");
+      const pSubEl = document.getElementById("kpiParbhaniBreakdown");
+      if (pTotalEl && pSubEl) {
+        const pTotal = Number(p?.parbhani_total_cfs || 0);
+        const pCr = Number(p?.cr_122_cfs || 0);
+        const pDy = Number(p?.dy_47_48_49_cfs || 0);
+        const pEsc = Number(p?.escape_cfs || 0);
+        pTotalEl.textContent = pTotal.toFixed(2);
+        pSubEl.textContent = `CR-122: ${pCr.toFixed(0)} • D-47/48/49: ${pDy.toFixed(0)} • Esc: ${pEsc.toFixed(2)}`;
+      }
 
       document.getElementById("kpiTotalStructures").textContent = structures.length;
       document.getElementById("kpiActiveStructures").textContent = activeCount;
