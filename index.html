@@ -1731,10 +1731,6 @@
         const id = (s.id || "").trim().toUpperCase();
         return id === "ESC-ABOVE-CR122" || id === "ESC-122";
       };
-      const isEsc122 = (s) => {
-        const id = (s.id || "").trim().toUpperCase();
-        return id === "ESC-ABOVE-CR122" || id === "ESC-122";
-      };
 
       const mc01 = structures.find(s => isHeadMC(s));
       const mc01Discharge = mc01 ? Number(mc01.current_discharge_cfs || 0) : 0;
@@ -2489,6 +2485,11 @@
       const isCR = (s) => (s.id || "").toUpperCase().startsWith("CR") ||
                           (s.structure_type || "").toLowerCase().includes("cross regulator");
       const isHeadMC = (s) => (s.id || "").trim().toUpperCase() === "MC-01";
+
+      const isEsc122 = (s) => {
+        const id = (s.id || "").trim().toUpperCase();
+        return id === "ESC-ABOVE-CR122" || id === "ESC-122";
+      };
 
       const list = getAccessibleStructures().slice().sort((a, b) => {
         const aHead = isHeadMC(a) ? 1 : 0;
